@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Leçon 2 · Devoir, savoir et les goûts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="lecon-1.html">◀ Leçon 1</a>
+  <h1>Au parc d'attractions<small>LEÇON 2 · DEVOIR, SAVOIR, AIMER… + INFINITIF</small></h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <div class="row"><a class="mc-btn" href="Fiche-modaux-lecon-2.pdf" target="_blank" download>Fiche (PDF)</a><a class="mc-btn go" href="../index.html#parc">Le parc en 3D ▶</a></div>
+</div></header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="win" id="win" hidden><div class="gui"><h2 id="wh"></h2><p id="wp"></p><button class="mc-btn go" id="wok">Super !</button></div></div>
+<script src="data.js"></script>
+<script src="jeux.js"></script>
+<script>
+{
+const M = MODAUX, J = Jeux, PRS = ['je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils', 'elles'], cap = M.cap;
+const NEG = M.ACTS.filter(M.negOK), MOD = ['pouvoir', 'vouloir', 'devoir', 'savoir'], LIKE = ['aimer', 'adorer', 'détester', 'préférer'];
+const FACE = { aimer: 'aime', adorer: 'adore', 'détester': 'deteste', 'préférer': 'prefere' };
+const HINT = { pouvoir: 'can / be allowed to = pouvoir', vouloir: 'want to = vouloir', devoir: 'have to / must = devoir', savoir: 'know how to = savoir' };
+function cards() {
+  const acts = J.shuf(M.ACTS), out = [];
+  for (let k = 0; k < 12; k++) { const v = MOD[k % 4], s = M.sentence(v, J.pick(PRS), acts[k], false); out.push({ text: s.en, bin: v, fr: s.fr, why: `Look at the English verb. ${HINT[v].split(' = ')[0]}…?` }); }
+  return J.shuf(out);
+}
+function likes() {
+  const acts = J.shuf(M.ACTS), negs = J.shuf(NEG), out = [];
+  for (let k = 0; k < 8; k++) {
+    const negative = k >= 6, v = negative ? 'aimer' : LIKE[k % 4], act = negative ? negs[k] : acts[k];
+    const s = M.sentence(v, J.pick(negative ? ['je', 'il', 'elle', 'ils'] : PRS), act, negative);
+    s.pic = M.spr(act.pic) + M.spr(negative ? 'naime' : FACE[v]); out.push(s);
+  }
+  return J.shuf(out);
+}
+function race() {
+  const out = [];
+  ['devoir', 'savoir', 'préférer'].forEach(v => {                          // choose the form
+    const p = J.pick(PRS), a = J.pick(M.ACTS), f = M.form(v, p);
+    out.push({ kind: 'mc', q: `${cap(p)} ___ ${a.fr}. <span style="font-weight:400">(${v})</span>`, en: M.english(v, p, a) + '.', opts: [...new Set([f, ...J.shuf(M.VERBS[v].f.filter(x => x !== f)).slice(0, 3)])], a: f, show: `${cap(M.subj(p, f))}${f} ${a.fr}.`, why: o => J.whoHas(o) });
+  });
+  for (let k = 0; k < 2; k++) {                                            // which modal?
+    const v = ['savoir', 'devoir'][k], a = J.pick(M.ACTS), s = M.sentence(v, 'je', a, false);
+    const opts = MOD.map(m => M.sentence(m, 'je', a, false).fr);
+    out.push({ kind: 'mc', q: s.en, en: 'Which French sentence means this?', opts: J.shuf(opts).slice(0, 3).includes(s.fr) ? opts.slice(0, 4) : opts, a: s.fr, show: s.fr, why: () => HINT[v] });
+  }
+  ['devoir', 'savoir'].forEach(v => {                                       // type the form
+    const p = J.pick(['nous', 'vous', 'ils', 'elles', 'tu']), a = J.pick(M.ACTS), f = M.form(v, p);
+    out.push({ kind: 'typed', q: `${cap(p)} ___ ${a.fr}. <span style="font-weight:400">(${v})</span>`, en: M.english(v, p, a) + '.', accept: [f, `${p} ${f}`], ph: 'the verb', show: `${cap(p)} ${f} ${a.fr}.`, why: x => J.whoHas(x.trim().toLowerCase()) || `Use the ${p} form of ${v}.` });
+  });
+  { const a = J.pick(M.ACTS), s = M.sentence('adorer', 'je', a, false);    // write an opinion
+    out.push({ kind: 'typed', q: 'Write in French:', en: s.en, accept: [s.fr], ph: "J'…", show: s.fr, why: () => "Start with J'adore, then the infinitive." }); }
+  { const a = J.pick(NEG), s = M.sentence('devoir', 'je', a, false), n = M.sentence('devoir', 'je', a, true);   // make it negative
+    out.push({ kind: 'typed', q: `Make it negative: <span style="font-weight:400">${s.fr}</span>`, en: n.en, accept: [n.fr], ph: 'Je ne …', show: n.fr, why: () => 'Put ne … pas round dois: je ne dois pas …' }); }
+  { const a = J.pick(M.ACTS), v = J.pick(['savoir', 'vouloir', 'pouvoir']), f = M.form(v, 'tu'), q = `Tu ${f} ${a.fr} ?`, rest = a.fr.split(' ').slice(1).join(' ');   // a question
+    const qen = { savoir: `Do you know how to ${a.en}?`, vouloir: `Do you want to ${a.en}?`, pouvoir: `Can you ${a.en}?` }[v];
+    out.push({ kind: 'mc', q: `Ask a friend: “${qen}”`, en: 'Which question is right?', opts: [q, `Tu ${f} ${J.conjInf(a.inf)} ${rest} ?`.replace('  ', ' '), `Tu ${a.inf} ${f} ${rest} ?`.replace('  ', ' ')], a: q, show: q, why: () => 'Same order as a statement: tu + verb + infinitive, then a question mark.' }); }
+  for (let k = 0; k < 2; k++) {                                            // which sentence is right?
+    const v = J.pick([...MOD, ...LIKE]), p = J.pick(PRS), a = J.pick(M.ACTS), s = M.sentence(v, p, a, false), rest = a.fr.split(' ').slice(1).join(' ');
+    const bad1 = cap(`${M.subj(p, s.f)}${s.f} ${J.conjInf(a.inf)} ${rest}`.trim()) + '.', bad2 = cap(`${M.subj(p, v)}${v} ${a.fr}`) + '.';
+    out.push({ kind: 'mc', q: 'Which sentence is right?', en: s.en, opts: [s.fr, bad1, bad2], a: s.fr, show: s.fr, why: o => o === bad1 ? 'The second verb stays in the infinitive.' : 'The first verb changes to match the person.' });
+  }
+  return J.shuf(out);
+}
+J.start({
+  key: 'modaux-lecon-2',
+  tabs: [
+    { type: 'shoot', name: 'Le stand de tir', en: 'Shooting gallery', icon: 'billet', verbs: ['devoir', 'savoir', 'préférer'], n: 12 },
+    { type: 'sort', name: 'Quel verbe ?', en: 'Which verb?', icon: 'plan', verbs: MOD, inst: 'Read the English. Which French verb do you need? Tap its booth.<small>pouvoir = can, be allowed · vouloir = want · devoir = have to, must · savoir = know how to</small>',
+      bins: [{ k: 'pouvoir', label: 'pouvoir', en: 'can, allowed' }, { k: 'vouloir', label: 'vouloir', en: 'want' }, { k: 'devoir', label: 'devoir', en: 'have to, must' }, { k: 'savoir', label: 'savoir', en: 'know how to' }], make: cards },
+    { type: 'build', name: 'Mes goûts', en: 'Likes and dislikes', icon: 'glace', verbs: LIKE, inst: 'Look at the face and the picture. Build the sentence. Two blocks are traps!', make: likes },
+    { type: 'race', name: 'La grande course', en: 'The big race', icon: 'montagnes', verbs: [...MOD, 'préférer'], inst: 'All the verbs together. Answer to push the rollercoaster to the finish.', make: race },
+  ],
+});
+}
+</script>
+</body>
+</html>

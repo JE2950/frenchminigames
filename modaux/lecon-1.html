@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Leçon 1 · Pouvoir et vouloir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="../index.html">◀ Les Mini-Jeux</a>
+  <h1>Au parc d'attractions<small>LEÇON 1 · POUVOIR ET VOULOIR + INFINITIF</small></h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <div class="row"><a class="mc-btn" href="Fiche-modaux-lecon-1.pdf" target="_blank" download>Fiche (PDF)</a><a class="mc-btn go" href="lecon-2.html">Leçon 2 ▶</a></div>
+</div></header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="win" id="win" hidden><div class="gui"><h2 id="wh"></h2><p id="wp"></p><button class="mc-btn go" id="wok">Super !</button></div></div>
+<script src="data.js"></script>
+<script src="jeux.js"></script>
+<script>
+{
+const M = MODAUX, J = Jeux, PRS = ['je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils', 'elles'];
+const NEG = M.ACTS.filter(M.negOK);
+const RULES = M.ACTS.filter(a => /^(nager|crier|conduire|visiter)/.test(a.fr));            // believable park rules
+const FUN = M.ACTS.filter(a => /^(monter|faire la grande|visiter|conduire|voir|nager)/.test(a.fr));   // what the ticket seller offers
+// eight sentences with pouvoir or vouloir; three of them negative
+function sentences(verbs, n, nNeg) {
+  const acts = J.shuf(M.ACTS), negs = J.shuf(NEG), out = [];
+  for (let k = 0; k < n; k++) {
+    const negative = k >= n - nNeg, act = negative ? negs[k] : acts[k];
+    const s = M.sentence(J.pick(verbs), J.pick(PRS), act, negative); s.pic = M.spr(act.pic); out.push(s);
+  }
+  return J.shuf(out);
+}
+const cap = M.cap;
+function signs() {
+  const items = [];
+  J.shuf(M.ACTS).slice(0, 4).forEach(a => {              // allowed: on peut …
+    const right = `On peut ${a.fr}.`;
+    items.push({ head: `<div class="sign"><div class="board yes">${M.spr(a.pic)}</div><div class="post"><b>Le règlement du parc</b><br>✓ ${a.en}: allowed</div></div>`,
+      opts: [right, `On ne peut pas ${a.fr}.`, `On peut ${J.conjInf(a.inf)} ${a.fr.split(' ').slice(1).join(' ')}.`.replace(/ \./, '.'), `On peux ${a.fr}.`], a: right, en: `You can ${a.en}.`,
+      why: o => o.startsWith('On ne') ? 'The sign says yes: no ne … pas.' : o.startsWith('On peux') ? 'on takes the il / elle form: on peut.' : 'The second verb stays in the infinitive.' });
+  });
+  J.shuf(RULES).slice(0, 3).forEach(a => {               // not allowed: on ne peut pas …
+    const rest = a.fr.split(' ').slice(1).join(' '), right = `On ne peut pas ${a.fr}.`;
+    items.push({ head: `<div class="sign"><div class="board no">${M.spr(a.pic)}</div><div class="post"><b>Le règlement du parc</b><br>✗ ${a.en}: not allowed</div></div>`,
+      opts: [right, `On peut ${a.fr}.`, `On ne peut ${a.inf} pas ${rest}.`.replace(/ \./, '.'), `On ne peut pas ${J.conjInf(a.inf)} ${rest}.`.replace(/ \./, '.')], a: right, en: `You can't ${a.en}.`,
+      why: o => o.startsWith('On peut') ? 'The sign says no: you need ne … pas.' : o.includes(' pas ' + J.conjInf(a.inf)) ? 'The second verb stays in the infinitive.' : 'ne … pas goes round the first verb: on ne peut pas …' });
+  });
+  J.shuf(FUN).slice(0, 3).forEach((a, k) => {             // at the ticket booth: tu veux … ?
+    const want = k !== 1, yes = `Oui, je veux ${a.fr}.`, no = `Non, je ne veux pas ${a.fr}.`;
+    items.push({ head: `<div class="sign"><div class="board ${want ? 'yes' : 'no'}">${M.spr(a.pic)}</div><div class="post"><b>Au guichet</b> · the ticket seller asks:<br><span style="font-size:1.3rem">« Tu veux ${a.fr} ? »</span><br>Your card says: ${want ? '✓ yes please' : '✗ no thanks'}</div></div>`,
+      opts: [yes, no, want ? `Oui, je veut ${a.fr}.` : `Non, je veux ne pas ${a.fr}.`], a: want ? yes : no, en: want ? `Yes, I want to ${a.en}.` : `No, I don't want to ${a.en}.`,
+      why: o => o.includes('veut') ? 'je takes veux; veut goes with il / elle / on.' : o.includes('veux ne pas') ? 'ne … pas goes round the first verb: je ne veux pas …' : 'Look at your card: yes or no?' });
+  });
+  return J.shuf(items);
+}
+function race() {
+  const V = ['pouvoir', 'vouloir'], out = [];
+  for (let k = 0; k < 4; k++) {                           // choose the form
+    const v = V[k % 2], p = J.pick(PRS), a = J.pick(M.ACTS), f = M.form(v, p);
+    const gap = `${cap(p)} ___ ${a.fr}. <span style="font-weight:400">(${v})</span>`;
+    out.push({ kind: 'mc', q: gap, en: M.english(v, p, a) + '.', opts: [...new Set([f, ...J.shuf(M.VERBS[v].f.filter(x => x !== f)).slice(0, 3)])], a: f, show: `${cap(M.subj(p, f))}${f} ${a.fr}.`, why: o => J.whoHas(o) });
+  }
+  for (let k = 0; k < 2; k++) {                           // type the form
+    const v = V[k], p = J.pick(['nous', 'vous', 'ils', 'elles']), a = J.pick(M.ACTS), f = M.form(v, p);
+    out.push({ kind: 'typed', q: `${cap(p)} ___ ${a.fr}. <span style="font-weight:400">(${v})</span>`, en: M.english(v, p, a) + '.', accept: [f, `${p} ${f}`], ph: 'the verb', show: `${cap(p)} ${f} ${a.fr}.`, why: x => J.whoHas(x.trim().toLowerCase()) || `Use the ${p} form of ${v}.` });
+  }
+  for (let k = 0; k < 2; k++) {                           // which sentence is right?
+    const v = V[k], p = J.pick(PRS), a = J.pick(M.ACTS), s = M.sentence(v, p, a, false), rest = a.fr.split(' ').slice(1).join(' ');
+    const bad1 = cap(`${M.subj(p, s.f)}${s.f} ${J.conjInf(a.inf)} ${rest}`.trim()) + '.', bad2 = cap(`${M.subj(p, v)}${v} ${a.fr}`) + '.';
+    out.push({ kind: 'mc', q: 'Which sentence is right?', en: s.en, opts: [s.fr, bad1, bad2], a: s.fr, show: s.fr, why: o => o === bad1 ? 'The second verb stays in the infinitive.' : 'The first verb changes to match the person.' });
+  }
+  const a1 = J.pick(M.ACTS), s1 = M.sentence('pouvoir', 'je', a1, false);   // write a whole sentence
+  out.push({ kind: 'typed', q: 'Write in French:', en: s1.en, accept: [s1.fr], ph: 'Je …', show: s1.fr, why: () => 'Start with Je peux, then the infinitive.' });
+  const a2 = J.pick(NEG), s2 = M.sentence('vouloir', 'je', a2, false), n2 = M.sentence('vouloir', 'je', a2, true);   // make it negative
+  out.push({ kind: 'typed', q: `Make it negative: <span style="font-weight:400">${s2.fr}</span>`, en: n2.en, accept: [n2.fr], ph: 'Je ne …', show: n2.fr, why: () => 'Put ne … pas round veux: je ne veux pas …' });
+  return out;
+}
+J.start({
+  key: 'modaux-lecon-1',
+  tabs: [
+    { type: 'shoot', name: 'Le stand de tir', en: 'Shooting gallery', icon: 'billet', verbs: ['pouvoir', 'vouloir'], n: 12 },
+    { type: 'build', name: 'Construis la phrase', en: 'Sentence builder', icon: 'plan', verbs: ['pouvoir', 'vouloir'], make: () => sentences(['pouvoir', 'vouloir'], 8, 3) },
+    { type: 'choice', name: 'Panneaux et guichet', en: 'Signs and tickets', icon: 'glace', verbs: ['pouvoir', 'vouloir'], inst: 'Read the sign or the question. Choose the sentence that matches.<small>on peut = you can (everyone can) · on ne peut pas = you can\'t</small>', make: signs },
+    { type: 'race', name: 'La grande course', en: 'The big race', icon: 'montagnes', verbs: ['pouvoir', 'vouloir'], inst: 'Answer to push the rollercoaster to the finish. Some answers are typed: use the accent buttons.', make: race },
+  ],
+});
+}
+</script>
+</body>
+</html>

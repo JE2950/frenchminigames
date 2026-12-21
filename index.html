@@ -212,7 +212,8 @@ body.touch #touch.on { display: block; }
 .logo-sub { color: #ffe6b0; }
 .flagbar { display: flex; height: 8px; width: 220px; margin: 14px auto 0; }
 .flagbar span { flex: 1; } .flagbar span:nth-child(1) { background: #0055a4; } .flagbar span:nth-child(2) { background: #fff; } .flagbar span:nth-child(3) { background: #ef4135; }
-.mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 860px; margin-top: 20px; }
+.mode-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; max-width: 1040px; margin-top: 20px; }
+@media (max-width: 900px) { .mode-cards { grid-template-columns: repeat(2, 1fr); } }
 .mode-card { font-family: inherit; color: #fff; text-align: center; background: rgba(0,0,0,.6); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5d5d5d; padding: 12px 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; }
 .mode-card img { width: 40px; height: 40px; image-rendering: pixelated; }
 .mode-card .mn { font-size: .8rem; letter-spacing: .2em; color: #bbb; text-transform: uppercase; }
@@ -254,6 +255,11 @@ body.touch #touch.on { display: block; }
 @media (max-width: 640px) { .mode-cards { grid-template-columns: 1fr; } }
 /* Legibility: one readable font (Lexend) everywhere, titles included. The pixel font made c look like o and Z look like 2. */
 .logo { font-family: 'Lexend', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif; font-weight: 700; letter-spacing: .02em; }
+a.mc-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.pk-pic { display: flex; justify-content: center; gap: 10px; margin: 4px 0 10px; }
+.pk-pic svg { width: 88px; height: 88px; background: #cfe3ff; border: 2px solid #000; padding: 8px; shape-rendering: crispEdges; }
+table.pk-t td, table.pk-t th { padding: 2px 6px; }
+table.pk-t .pk-en { font-size: .78em; color: #bbb; }
 </style>
 </head>
 <body>
@@ -285,7 +291,7 @@ body.touch #touch.on { display: block; }
     <div class="logo" id="logo">LE LOUVRE</div>
     <div class="splash" id="splashTxt">Oh là là!</div>
   </div>
-  <div class="logo-sub">LES MINI-JEUX · THREE FRENCH ESCAPE GAMES</div>
+  <div class="logo-sub">LES MINI-JEUX · FOUR FRENCH ESCAPE GAMES</div>
   <div class="flagbar"><span></span><span></span><span></span></div>
   <div class="mode-cards" id="modeCards"></div>
   <div class="panel">
@@ -301,6 +307,7 @@ body.touch #touch.on { display: block; }
     <h3>Help</h3>
     <div class="ticks"><label class="tick"><input type="checkbox" id="helpToggle"><span class="box"></span><span>Help button (vocab and grammar)<span class="ch">untick for assessment mode</span></span></label></div>
   </div>
+  <div class="start-row" id="parcLinks" hidden><a class="mc-btn" href="modaux/lecon-1.html">Leçon 1 · pouvoir, vouloir</a><a class="mc-btn" href="modaux/lecon-2.html">Leçon 2 · devoir, savoir, aimer…</a><a class="mc-btn" href="modaux/Fiche-modaux-lecon-1.pdf" target="_blank">Fiche 1 (PDF)</a><a class="mc-btn" href="modaux/Fiche-modaux-lecon-2.pdf" target="_blank">Fiche 2 (PDF)</a></div>
   <div class="start-row"><button class="mc-btn big" id="startBtn">Start ▶</button><button class="mc-btn big" id="wbBtn">⚡ Quick practice: Word Blaster</button></div>
   <div class="controls-line">
     <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · mouse: look · <kbd>Space</kbd> jump · <kbd>Shift</kbd> run · <kbd>E</kbd> or click: use · <kbd>Esc</kbd> pause<br>
@@ -562,6 +569,107 @@ paint('kiosk', (x, y) => (y < 4) ? ((Math.floor(x / 4)) % 2 ? nz([40, 90, 60], 8
 paint('shutter', (x, y) => (y % 3 === 0) ? nz([60, 80, 70], 8) : nz([90, 120, 104], 10));
 paint('window', (x, y) => (x === 0 || y === 0 || x === 15 || y === 15 || x === 7) ? nz([96, 64, 42], 8) : [190, 220, 240, 90]);
 paint('arch', tiles([226, 214, 186], [190, 178, 150], 8));
+// ── Le parc d'attractions ──
+const K_RED = [212, 58, 44], K_CREAM = [244, 239, 228], K_BLUE = [52, 104, 206], K_YEL = [245, 197, 24];
+paint('hedge', () => { const r = rnd(); return r < 0.08 ? nz([30, 80, 34], 10) : r < 0.12 ? [220, 80, 120] : nz([62, 140, 58], 30); });
+paint('parkPave', (x, y) => { const tx = Math.floor(x / 4), ty = Math.floor(y / 4); if (x % 4 === 0 || y % 4 === 0) return nz([150, 120, 96], 8); return (tx + ty) % 2 ? nz([214, 132, 92], 14) : nz([232, 206, 160], 12); });
+paint('tentR', (x) => Math.floor(x / 4) % 2 ? nz(K_CREAM, 6) : nz(K_RED, 10));
+paint('tentB', (x) => Math.floor(x / 4) % 2 ? nz(K_YEL, 8) : nz(K_BLUE, 10));
+paint('awning', (x, y) => y > 11 && (x % 4 === 1 || x % 4 === 2) && y > 12 + (x % 2) ? CLEAR : Math.floor(x / 4) % 2 ? nz(K_CREAM, 6) : nz(K_RED, 10));
+paint('bulbs', (x, y) => (y === 7 || y === 8) ? ((x % 4 === 1) ? [255, 230, 120] : (x % 4 === 3) ? [255, 140, 90] : nz([60, 50, 40], 6)) : nz([40, 34, 30], 6));
+paint('counter', (x, y) => y < 2 ? nz([210, 160, 90], 10) : (x % 5 === 0) ? nz([110, 70, 36], 8) : nz([168, 112, 60], 14));
+paint('counterTop', () => nz([210, 160, 90], 10));
+paint('guichet', (x, y) => {
+  if (y < 4) return (x > 1 && x < 14 && y > 0 && y < 3) ? ((x + y) % 2 ? [250, 240, 200] : [40, 40, 40]) : nz(K_RED, 8);            // the BILLETS sign
+  if (y >= 5 && y <= 11 && x >= 3 && x <= 12) return (y === 11) ? nz([120, 120, 130], 6) : (x === y - 2) ? [255, 255, 255] : [150, 200, 230];
+  if (y === 12 && x >= 6 && x <= 9) return [20, 20, 20];
+  return nz([230, 200, 140], 12);
+});
+paint('glacier', (x, y) => {
+  if (y < 3) return nz([240, 140, 180], 10);
+  const cones = [[4, 7], [11, 7]];
+  for (const [cx, cy] of cones) { if (Math.hypot(x - cx, y - cy) < 2.2) return cx === 4 ? [250, 200, 220] : [190, 240, 200]; if (y > cy + 1 && y < cy + 6 && Math.abs(x - cx) <= (cy + 6 - y) / 2) return nz([220, 160, 80], 10); }
+  return y > 13 ? nz([120, 120, 130], 6) : nz([250, 250, 250], 6);
+});
+paint('glacierTop', (x, y) => (x < 2 || x > 13 || y < 2 || y > 13) ? nz([200, 200, 210], 6) : (Math.floor(x / 4) + Math.floor(y / 4)) % 3 === 0 ? [250, 200, 220] : (Math.floor(x / 4) + Math.floor(y / 4)) % 3 === 1 ? [190, 240, 200] : [240, 220, 160]);
+paint('barbeM', (x, y) => {
+  const d = Math.hypot(x - 7.5, y - 6);
+  if (y < 9 && d < 6) return (x + y) % 3 ? nz([250, 170, 210], 16) : [255, 220, 240];
+  if (y >= 8 && y <= 10) return nz([200, 210, 220], 8);
+  return nz([80, 150, 220], 12);
+});
+paint('limo', (x, y) => {
+  if (x < 2 || x > 13) return nz([200, 200, 210], 6);
+  if (y < 11) return (x === 4 || x === 5) && y > 1 ? [255, 255, 230] : (y < 2) ? nz([180, 180, 190], 6) : nz([248, 220, 60], 14);
+  if (y === 11) return nz([120, 120, 130], 6);
+  if (x >= 7 && x <= 8 && y <= 13) return [60, 60, 60];
+  return nz([60, 160, 80], 10);
+});
+paint('prize', (x, y) => {
+  if (y === 7 || y === 15) return nz([110, 70, 36], 8);
+  const bear = (cx, cy, col) => (Math.hypot(x - cx, y - cy) < 2.2 || Math.hypot(x - cx - 2, y - cy - 2) < 0.9 || Math.hypot(x - cx + 2, y - cy - 2) < 0.9) ? (Math.hypot(x - cx, y - cy - 0.6) < 0.8 ? [40, 30, 20] : col) : null;
+  return bear(4, 4, [160, 100, 50]) || bear(11, 4, [240, 160, 190]) || bear(7, 12, [140, 110, 220]) || nz([250, 236, 200], 8);
+});
+paint('carFloor', (x, y) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return Math.floor(d / 2) % 2 ? nz([200, 50, 60], 12) : nz([240, 200, 90], 12); });
+paint('pole', (x, y) => (x + y) % 6 < 3 ? nz([240, 200, 70], 12) : nz([250, 248, 240], 6));
+const K_horse = (body, x, y) => {
+  if (y >= 11 && (x === 4 || x === 11)) return nz(body, 8);
+  if (y >= 6 && y <= 10 && x >= 3 && x <= 12) return (y === 6 && x >= 6 && x <= 9) ? nz([210, 50, 60], 8) : nz(body, 10);
+  if (y >= 2 && y <= 6 && x >= 10 && x <= 13) return (x === 12 && y === 3) ? [20, 20, 20] : nz(body, 10);
+  if (y >= 1 && y <= 6 && x === 9) return nz([240, 200, 70], 10);
+  if (y >= 6 && y <= 9 && x === 2) return nz([240, 200, 70], 10);
+  if (x === 7 || x === 8) return nz([240, 200, 70], 10);
+  return CLEAR;
+};
+paint('horse', (x, y) => K_horse([250, 248, 244], x, y));
+paint('horseL', (x, y) => K_horse([250, 210, 230], x, y));
+paint('autoSide', (x, y) => y < 3 ? CLEAR : (y >= 10 && y <= 12) ? nz([30, 30, 30], 8) : y > 12 ? CLEAR : (x === 0 || x === 15) ? nz([30, 30, 30], 8) : nz([60, 190, 220], 14));
+paint('autoTop', (x, y) => { if (x < 2 || x > 13 || y < 2 || y > 13) return nz([30, 30, 30], 8); if (Math.hypot(x - 7.5, y - 5) < 2.6) return Math.hypot(x - 7.5, y - 5) > 1.7 ? [40, 40, 40] : nz([60, 190, 220], 10); if (y > 8) return nz([200, 40, 50], 10); return nz([60, 190, 220], 14); });
+paint('autoSideL', (x, y) => y < 3 ? CLEAR : (y >= 10 && y <= 12) ? nz([30, 30, 30], 8) : y > 12 ? CLEAR : (x === 0 || x === 15) ? nz([30, 30, 30], 8) : (y === 6 && x > 3 && x < 12) ? [255, 255, 255] : nz([240, 110, 40], 14));
+paint('autoTopL', (x, y) => { if (x < 2 || x > 13 || y < 2 || y > 13) return nz([30, 30, 30], 8); if (Math.hypot(x - 7.5, y - 5) < 2.6) return Math.hypot(x - 7.5, y - 5) > 1.7 ? [40, 40, 40] : nz([240, 110, 40], 10); if (y > 8) return nz([40, 80, 200], 10); return nz([240, 110, 40], 14); });
+paint('arena', (x, y) => ((x + y) % 4 === 0 || (x - y + 16) % 4 === 0) ? nz([150, 154, 160], 6) : nz([110, 114, 120], 8));
+paint('pupitre', (x, y) => {
+  if (y < 2 || x < 1 || x > 14) return nz([70, 74, 80], 6);
+  if (Math.hypot(x - 4.5, y - 5.5) < 1.8) return [220, 40, 40];
+  if (Math.hypot(x - 10.5, y - 5.5) < 1.8) return [60, 200, 70];
+  if (y >= 9 && y <= 12 && x >= 3 && x <= 12) return (x === 7 + Math.floor((y - 9) / 2)) ? [250, 220, 60] : [30, 30, 30];
+  return nz([160, 166, 172], 8);
+});
+paint('photob', (x, y) => {
+  if (y < 4) return (y > 0 && y < 3 && x > 1 && x < 14 && (x * 3 + y) % 4) ? [255, 255, 255] : nz([40, 90, 200], 8);
+  if (x >= 3 && x <= 12 && y >= 5) return (x % 3 === 0) ? nz([150, 20, 40], 8) : nz([200, 30, 50], 10);
+  return nz([240, 200, 60], 10);
+});
+paint('dplank', (x, y) => (y % 4 === 3) ? nz([30, 24, 34], 6) : (x + Math.floor(y / 4) * 5) % 11 === 0 ? nz([40, 32, 44], 6) : nz([84, 70, 92], 14));
+paint('hwin', (x, y) => (x < 3 || x > 12 || y < 3 || y > 12) ? nz([84, 70, 92], 12) : (x === 7 || x === 8 || y === 7 || y === 8) ? nz([30, 24, 34], 6) : nz([140, 240, 120], 30));
+paint('tombe', (x, y) => {
+  const inside = y >= 3 ? (x >= 3 && x <= 12) : Math.hypot(x - 7.5, y - 4) < 5;
+  if (!inside || y > 15) return CLEAR;
+  if ((y === 6 || y === 9) && x >= 5 && x <= 10 && (x + y) % 3) return [60, 60, 66];
+  return nz([150, 154, 160], 14);
+});
+paint('grave', () => rnd() < 0.2 ? nz([70, 60, 50], 10) : nz([60, 100, 50], 20));
+paint('wagon', (x, y) => y < 4 ? CLEAR : (y === 7) ? nz(K_YEL, 8) : (y > 13) ? nz([40, 40, 40], 6) : nz([200, 30, 40], 12));
+paint('wagonTop', (x, y) => (x < 2 || x > 13) ? nz([200, 30, 40], 10) : (y % 5 === 0) ? nz([40, 40, 40], 6) : nz([30, 60, 150], 12));
+paint('wagonL', (x, y) => y < 4 ? CLEAR : (y === 7) ? nz([255, 255, 255], 4) : (y > 13) ? nz([40, 40, 40], 6) : nz([40, 150, 70], 12));
+paint('railT', (x, y) => (x === 3 || x === 12) ? nz([200, 200, 210], 6) : (y % 4 === 0) ? nz([110, 70, 40], 8) : CLEAR);
+paint('support', (x, y) => (x < 2 || x > 13 || (x - y + 16) % 8 < 2) ? nz([210, 50, 50], 10) : CLEAR);
+paint('planParc', (x, y) => {
+  if (x === 0 || x === 15 || y === 0 || y === 15) return nz([90, 60, 30], 8);
+  if (y < 3) return nz([30, 90, 50], 8);
+  if (Math.hypot(x - 4, y - 7) < 2) return [210, 60, 60];
+  if (Math.hypot(x - 11, y - 10) < 2) return [70, 120, 220];
+  if (x >= 9 && x <= 13 && y >= 4 && y <= 6) return [240, 200, 60];
+  if (y === 10 || x === 7) return [230, 220, 200];
+  return nz([120, 190, 100], 12);
+});
+paint('wheel', (x, y) => (x % 8 === 0 && y % 8 === 0) ? [140, 140, 150] : nz([246, 246, 250], 6));
+paint('gondR', (x, y) => (y >= 4 && y <= 8 && x > 1 && x < 14 && x % 4 !== 1) ? [190, 230, 250] : y < 2 ? nz([240, 240, 240], 4) : nz(K_RED, 10));
+paint('gondB', (x, y) => (y >= 4 && y <= 8 && x > 1 && x < 14 && x % 4 !== 1) ? [190, 230, 250] : y < 2 ? nz([240, 240, 240], 4) : nz(K_BLUE, 10));
+paint('gondY', (x, y) => (y >= 4 && y <= 8 && x > 1 && x < 14 && x % 4 !== 1) ? [190, 230, 250] : y < 2 ? nz([240, 240, 240], 4) : nz(K_YEL, 10));
+paint('turnstile', (x, y) => (x === 1 || x === 14) ? nz([120, 124, 130], 6) : (y === 4 || y === 9) ? nz([200, 204, 210], 6) : (y === 5 || y === 10) ? nz([90, 94, 100], 6) : CLEAR);
+paint('faceBear', (x, y) => { if ((x === 4 || x === 11) && y === 6) return [20, 14, 10]; if (Math.hypot(x - 7.5, y - 11) < 3) return (y === 10 && x >= 7 && x <= 8) ? [30, 20, 14] : (y === 12 && x >= 6 && x <= 9) ? [120, 40, 40] : nz([226, 190, 150], 8); return nz([150, 98, 54], 10); });
+paint('faceGhost', (x, y) => { if (y >= 5 && y <= 7 && (x === 4 || x === 5 || x === 10 || x === 11)) return [20, 20, 30]; if (Math.hypot(x - 7.5, y - 11.5) < 1.6) return [20, 20, 30]; return nz([246, 246, 252], 4); });
 actx.putImageData(atlasImg, 0, 0);
 
 // ════════════════════════════════════════════════════════════════
@@ -569,6 +677,8 @@ actx.putImageData(atlasImg, 0, 0);
 // ════════════════════════════════════════════════════════════════
 const ICON_SPEC = {
   key: [['r', 2, 7, 8, 2, '#e8c040'], ['c', 11, 8, 3.4, '#e8c040'], ['c', 11, 8, 1.4, '#7a5a10'], ['r', 3, 9, 2, 3, '#e8c040'], ['r', 6, 9, 2, 2, '#e8c040']],
+  jeton: [['c', 8, 8, 6.5, '#b8860b'], ['c', 8, 8, 5.4, '#f5c518'], ['r', 7, 4, 2, 8, '#b8860b'], ['r', 5, 6, 6, 1, '#b8860b']],
+  roue: [['e', 8, 7, 6, 6, '#e8e8f0'], ['r', 7.5, 1, 1, 12, '#c0c0c8'], ['r', 2, 6.5, 12, 1, '#c0c0c8'], ['r', 1, 6, 2, 2, '#d33a2c'], ['r', 13, 6, 2, 2, '#2f6fd6'], ['r', 7, 0, 2, 2, '#f5c518'], ['r', 7, 12, 2, 2, '#3fa33a'], ['r', 4, 13, 1, 3, '#888'], ['r', 11, 13, 1, 3, '#888']],
   ticket: [['r', 1, 4, 14, 8, '#f4e8c8'], ['r', 1, 4, 3, 8, '#c8323a'], ['r', 6, 6, 7, 1, '#555'], ['r', 6, 9, 5, 1, '#555'], ['c', 1, 8, 1.2, '#00000000']],
   trousse: [['r', 1, 5, 14, 7, '#3a6ad0'], ['r', 1, 5, 14, 2, '#2a4a90'], ['r', 6, 5, 4, 2, '#d0c040']],
   stylo: [['r', 2, 7, 11, 2, '#2040a0'], ['r', 13, 7, 2, 2, '#c0c0c0'], ['r', 1, 7, 1, 2, '#000'], ['r', 4, 6, 4, 1, '#c0c0c0']],
@@ -655,6 +765,26 @@ defB('DOME', 'dome'); defB('ARCH', 'arch'); defB('SEINE', 'seine');
 defB('TELESCOPE', 'telescope', Object.assign({ lock: 'telescope' }, ALPHA)); defB('BORNE', ['ironPlate', 'borne', 'ironPlate'], { lock: 'borne' }); defB('PLAN', ['ironPlate', 'planBoard', 'ironPlate'], { lock: 'plan' });
 defB('LETTERBOX', ['letterBox', 'letterBox', 'letterBox'], { lock: 'letterbox' }); defB('KIOSK', ['kiosk', 'kiosk', 'ironPlate'], { lock: 'kiosk' });
 defB('SHUTTER', 'shutter', { gate: true }); defB('WINDOW', 'window', ALPHA);
+// Le parc d'attractions
+defB('HEDGE', 'hedge'); defB('PPAVE', 'parkPave'); defB('TENTR', 'tentR'); defB('TENTB', 'tentB'); defB('AWNING', 'awning', ALPHA); defB('BULBS', 'bulbs', { emissive: true });
+defB('COUNTER2', ['counterTop', 'counter', 'counter']);
+defB('GUICHET', ['counterTop', 'guichet', 'counter'], { lock: 'guichet' });
+defB('GLACIER', ['glacierTop', 'glacier', 'glacier'], { lock: 'glacier' }); defB('GLACIERD', ['glacierTop', 'glacier', 'glacier']);
+defB('BARBEM', ['counterTop', 'barbeM', 'counter'], { lock: 'barbe' }); defB('BARBED', ['counterTop', 'barbeM', 'counter']);
+defB('LIMO', ['counterTop', 'limo', 'counter'], { lock: 'limonade' });
+defB('PRIZE', ['counterTop', 'prize', 'counter'], { lock: 'stand' }); defB('PRIZED', ['counterTop', 'prize', 'counter']);
+defB('CARFLOOR', 'carFloor'); defB('POLE', 'pole');
+defB('HORSE', 'horse', ALPHA); defB('HORSEL', 'horseL', Object.assign({ lock: 'cheval' }, ALPHA));
+defB('AUTO', ['autoTop', 'autoSide', 'autoTop'], ALPHA); defB('AUTOL', ['autoTopL', 'autoSideL', 'autoTopL'], Object.assign({ lock: 'auto' }, ALPHA));
+defB('ARENA', 'arena'); defB('PUPITRE', ['pupitre', 'counter', 'counter'], { lock: 'pupitre' });
+defB('PHOTOB', ['tentB', 'photob', 'tentB'], { lock: 'photomaton' });
+defB('DPLANK', 'dplank'); defB('HWIN', ['dplank', 'hwin', 'dplank'], { emissive: true });
+defB('TOMBE', 'tombe', Object.assign({ lock: 'tombe' }, ALPHA)); defB('TOMBED', 'tombe', ALPHA); defB('GRAVE', 'grave');
+defB('WAGON', ['wagonTop', 'wagon', 'wagonTop'], ALPHA); defB('WAGONL', ['wagonTop', 'wagonL', 'wagonTop'], Object.assign({ lock: 'wagon' }, ALPHA));
+defB('RAILT', ['railT', 'support', 'railT'], ALPHA); defB('SUPPORT', 'support', ALPHA);
+defB('PLANPARC', ['counterTop', 'planParc', 'counter'], { lock: 'planparc' }); defB('PLANPARCD', ['counterTop', 'planParc', 'counter']);
+defB('WHEEL', 'wheel'); defB('GONDR', ['wheel', 'gondR', 'wheel']); defB('GONDB', ['wheel', 'gondB', 'wheel']); defB('GONDY', ['wheel', 'gondY', 'wheel']);
+defB('TURNSTILE', 'turnstile', Object.assign({ gate: true }, ALPHA));
 // Decorations that look like locks but are not
 defB('VITRINED', ['glass', 'vitrine', 'plinth'], ALPHA); defB('SARCOD', ['sandstone', 'sarco', 'sandstone']); defB('CARTELD', ['plinth', 'cartel', 'plinth']);
 defB('TRAYD', ['tray', 'wood', 'wood']); defB('TRAYT', ['tray', 'wood', 'wood'], { lock: 'tray' }); defB('LOCKERD', ['steel', 'locker', 'steel']);
@@ -662,6 +792,9 @@ const LOCK_NAME = {
   cupb: 'l’armoire (the cupboard)', sarco: 'le sarcophage (the sarcophagus)', vitrine: 'la vitrine (the display case)', cartel: 'le cartel (the museum label)', tableau: 'le tableau (the painting)',
   locker: 'le casier (the locker)', tdesk: 'le bureau du prof (the teacher’s desk)', tray: 'le plateau (the tray)', mat: 'le tapis (the mat)', ballbag: 'le sac de ballons (the ball bag)', bin: 'la poubelle (the bin)',
   telescope: 'la longue-vue (the telescope)', borne: 'la borne (the ticket machine)', plan: 'le plan de Paris (the map of Paris)', letterbox: 'la boîte aux lettres (the letter box)', kiosk: 'le kiosque à souvenirs (the souvenir stall)',
+  guichet: 'le guichet (the ticket booth)', glacier: 'le chariot du glacier (the ice-cream cart)', barbe: 'la machine à barbe à papa (the candyfloss machine)', limonade: 'le stand de limonade (the lemonade stand)',
+  stand: 'le stand des nounours (the teddy-bear stall)', cheval: 'le cheval de bois (the carousel horse)', auto: 'l’auto tamponneuse (the bumper car)', pupitre: 'le pupitre de commande (the control panel)',
+  photomaton: 'le photomaton (the photo booth)', tombe: 'la tombe (the gravestone)', wagon: 'le wagon (the rollercoaster car)', planparc: 'le plan du parc (the park map)',
 };
 
 // ════════════════════════════════════════════════════════════════
@@ -1713,7 +1846,369 @@ const EIFFEL = {
   },
   landmarks: [[48, G + 64, 48, 'La tour Eiffel'], [10, G + 13, 84, 'L’Arc de Triomphe'], [78, G + 15, 5, 'Notre-Dame'], [10, G + 14, 5, 'Le Sacré-Cœur'], [90, G + 6, 84, 'Le Louvre'], [30, G, 15, 'La Seine'], [48, G + 1, 82, 'Le Champ de Mars']],
 };
-const MODES = [LOUVRE, ECOLE, EIFFEL];
+// ════════════════════════════════════════════════════════════════
+// MODE 4 · LE PARC D'ATTRACTIONS — modal verbs + infinitive
+// pouvoir, vouloir, devoir, savoir, and aimer, adorer, détester,
+// préférer, each followed by an infinitive. The same theme park,
+// words and pictures as the Leçon 1 and Leçon 2 pages in modaux/.
+// ════════════════════════════════════════════════════════════════
+const PK_PAL = { k: '#1b1b1b', w: '#ffffff', r: '#d33a2c', g: '#3fa33a', y: '#f5c518', b: '#8b5a2b', o: '#e8812a', l: '#2f6fd6', s: '#cfe3ff', x: '#9e9e9e', p: '#f28ab8', c: '#6ad0f0', n: '#5b3a1a', v: '#8b5bd6' };
+const PK_SP = {
+  montagnes: '........|.xx.....|x..x..x.|x..xx.xx|....x.x.|rr...x..|kk......|xxxxxxxx',
+  roue: '..xxxx..|.x.xx.x.|x..xx..x|xxxxxxxx|x..xx..x|.x.xx.x.|..xxxx..|.b....b.',
+  glace: '..pppp..|.ppwppp.|.pppppp.|..pppp..|..oooo..|...oo...|...oo...|....o...',
+  barbe: '.pppp...|pppwpp..|pppppp..|pppppp..|.pppp...|...b....|....b...|.....b..',
+  limonade: '......r.|.....r..|.xxxxx..|.xyyyx..|.xyyyx..|.xyyyx..|.xyyyx..|..xxx...',
+  photo: '........|.xx.....|kkkkkkkk|kxxwwxxk|kxwkkwxk|kxwkkwxk|kxxwwxxk|kkkkkkkk',
+  queue: '.kk..kk.|.ss..ss.|.ll..rr.|.ll..rr.|.ll..rr.|.kk..kk.|.k.k.k.k|........',
+  fantome: '..wwww..|.wwwwww.|.wkwwkw.|.wwwwww.|.wwkkww.|.wwwwww.|.wwwwww.|.w.ww.w.',
+  auto: '........|...kk...|..ckkc..|.cccccc.|cccccccc|cccccccc|.kk..kk.|.kk..kk.',
+  spectacle: 'r......r|rr....rr|rryyyyrr|rr.yy.rr|rr....rr|rr.kk.rr|rr.kk.rr|bbbbbbbb',
+  nounours: 'bb....bb|bbbbbbbb|.bkbbkb.|.bbnnbb.|..bbbb..|bbbbbbbb|.bbbbbb.|.bb..bb.',
+  piscine: '........|.c...c..|ccc.ccc.|cccccccc|llllllll|cccccccc|llllllll|llllllll',
+  crier: '.yyyyyy.|yyyyyyyy|yykyykyy|yyyyyyyy|yy.kk.yy|yy.kk.yy|yyyyyyyy|.yyyyyy.',
+  montre: '..kkkk..|.kwwwwk.|kwwkwwwk|kwwkwwwk|kwwkkkwk|kwwwwwwk|.kwwwwk.|..kkkk..',
+  plan: '........|yyyyyyyy|yggylyry|ygyyllyy|yyyylyyy|yrrryygy|yyyyyyyy|........',
+  billet: '........|rrrrrrrr|rwwwwwwr|r.yy...r|r.yy...r|rwwwwwwr|rrrrrrrr|........',
+  adore: '.yyyyyy.|yyyyyyyy|yryyyyry|rrryyrrr|yryyyyry|ykyyyyky|yykkkkyy|.yyyyyy.',
+  aime: '.yyyyyy.|yyyyyyyy|yykyykyy|yyyyyyyy|ykyyyyky|yykkkkyy|yyyyyyyy|.yyyyyy.',
+  naime: '.yyyyyy.|yyyyyyyy|yykyykyy|yyyyyyyy|yyyyyyyy|yykkkkyy|ykyyyyky|.yyyyyy.',
+  deteste: '.oooooo.|okooooko|ookookoo|oookkooo|oooooooo|ookkkkoo|okooooko|.oooooo.',
+  prefere: '...yy...|...yy...|yyyyyyyy|.yyyyyy.|..yyyy..|.yy..yy.|yy....yy|........',
+};
+const PK_spr = (k, cls) => { let r = ''; PK_SP[k].split('|').forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PK_PAL[ch]}"/>`; })); return `<svg class="p8 ${cls || ''}" viewBox="0 0 8 8" aria-hidden="true">${r}</svg>`; };
+
+const PK_V = {
+  pouvoir: { en: 'can, to be able to, to be allowed to', f: ['peux', 'peux', 'peut', 'pouvons', 'pouvez', 'peuvent'] },
+  vouloir: { en: 'to want (to)', f: ['veux', 'veux', 'veut', 'voulons', 'voulez', 'veulent'] },
+  devoir: { en: 'must, to have to', f: ['dois', 'dois', 'doit', 'devons', 'devez', 'doivent'] },
+  savoir: { en: 'to know how to', f: ['sais', 'sais', 'sait', 'savons', 'savez', 'savent'] },
+  aimer: { en: 'to like', f: ['aime', 'aimes', 'aime', 'aimons', 'aimez', 'aiment'] },
+  adorer: { en: 'to love', f: ['adore', 'adores', 'adore', 'adorons', 'adorez', 'adorent'] },
+  'détester': { en: 'to hate', f: ['déteste', 'détestes', 'déteste', 'détestons', 'détestez', 'détestent'] },
+  'préférer': { en: 'to prefer', f: ['préfère', 'préfères', 'préfère', 'préférons', 'préférez', 'préfèrent'] },
+};
+const PK_MODALS = ['pouvoir', 'vouloir', 'devoir', 'savoir'], PK_LIKES = ['aimer', 'adorer', 'détester', 'préférer'];
+const PK_PRON = ['je', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'];
+const PK_PI = { je: 0, tu: 1, il: 2, elle: 2, on: 2, nous: 3, vous: 4, ils: 5, elles: 5 };
+const PK_PEN = { je: 'I', tu: 'you', il: 'he', elle: 'she', on: 'we', nous: 'we', vous: 'you', ils: 'they', elles: 'they' };
+const PK_WHO = ['je', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'];
+const PK_ACTS = [
+  ['monter dans les montagnes russes', 'ride the rollercoaster', 'riding the rollercoaster', 'montagnes'],
+  ['faire la grande roue', 'go on the big wheel', 'going on the big wheel', 'roue'],
+  ['manger une glace', 'eat an ice cream', 'eating ice cream', 'glace'],
+  ['acheter une barbe à papa', 'buy some candyfloss', 'buying candyfloss', 'barbe'],
+  ['boire une limonade', 'drink a lemonade', 'drinking lemonade', 'limonade'],
+  ['prendre une photo', 'take a photo', 'taking photos', 'photo'],
+  ['faire la queue', 'queue', 'queueing', 'queue'],
+  ['visiter la maison hantée', 'visit the haunted house', 'visiting the haunted house', 'fantome'],
+  ['conduire les autos tamponneuses', 'drive the bumper cars', 'driving the bumper cars', 'auto'],
+  ['voir le spectacle', 'see the show', 'seeing the show', 'spectacle'],
+  ['gagner un nounours', 'win a teddy bear', 'winning teddy bears', 'nounours'],
+  ['nager dans la piscine', 'swim in the pool', 'swimming in the pool', 'piscine'],
+  ['crier très fort', 'scream really loudly', 'screaming really loudly', 'crier'],
+  ['attendre mes amis', 'wait for my friends', 'waiting for my friends', 'montre'],
+  ['lire le plan', 'read the map', 'reading the map', 'plan'],
+  ['payer les billets', 'pay for the tickets', 'paying for the tickets', 'billet'],
+].map(([fr, en, ing, pic]) => ({ fr, en, ing, pic, inf: fr.split(' ')[0] }));
+// after ne … pas, un/une would become de (pas de glace), so negatives only use phrases with le, la, les or no article
+// savoir is for skills: things you learn how to do
+const PK_SKILL = a => /^(nager|lire|conduire|crier|prendre)$/.test(a.inf);
+const PK_negOK = a => !/ (un|une|des) /.test(' ' + a.fr + ' ');
+// the wrong answer a pupil often gives: the second verb conjugated as well
+const PK_CONJ = { faire: 'fait', boire: 'boit', prendre: 'prend', voir: 'voit', lire: 'lit', conduire: 'conduit', attendre: 'attend', acheter: 'achète', payer: 'paie' };
+const PK_conjInf = inf => PK_CONJ[inf] || inf.replace(/er$/, 'e');
+
+const PK_form = (v, p) => PK_V[v].f[PK_PI[p]];
+const PK_subj = (p, f) => p === 'je' && vowel(f) ? 'j’' : p + ' ';
+const PK_he = p => PK_PI[p] === 2;
+function PK_en(v, p, a, neg) {
+  const S = cap(PK_PEN[p]), s3 = PK_he(p) && p !== 'on', dt = s3 ? 'does' : 'do';
+  switch (v) {
+    case 'pouvoir': return `${S} ${neg ? 'can’t' : 'can'} ${a.en}`;
+    case 'vouloir': return neg ? `${S} ${dt}n’t want to ${a.en}` : `${S} want${s3 ? 's' : ''} to ${a.en}`;
+    case 'devoir': return neg ? `${S} mustn’t ${a.en}` : `${S} ${s3 ? 'has' : 'have'} to ${a.en}`;
+    case 'savoir': return neg ? `${S} ${dt}n’t know how to ${a.en}` : `${S} know${s3 ? 's' : ''} how to ${a.en}`;
+    case 'aimer': return neg ? `${S} ${dt}n’t like ${a.ing}` : `${S} like${s3 ? 's' : ''} ${a.ing}`;
+    case 'adorer': return `${S} love${s3 ? 's' : ''} ${a.ing}`;
+    case 'détester': return `${S} hate${s3 ? 's' : ''} ${a.ing}`;
+    case 'préférer': return `${S} prefer${s3 ? 's' : ''} ${a.ing}`;
+  }
+}
+// a whole sentence; neg puts ne … pas round the first verb
+function PK_fr(v, p, a, neg) {
+  const f = PK_form(v, p);
+  const head = neg ? `${p} ${vowel(f) ? 'n’' : 'ne '}${f} pas` : PK_subj(p, f) + f;
+  return cap(`${head} ${a.fr}`) + '.';
+}
+const PK_Q = { pouvoir: 'Can you', vouloir: 'Do you want to', devoir: 'Do you have to', savoir: 'Do you know how to', aimer: 'Do you like' };
+
+const PK_GROUPS = [
+  { k: 'pv', name: 'pouvoir and vouloir + infinitive', sub: 'je peux nager, tu veux manger une glace' },
+  { k: 'ds', name: 'devoir and savoir + infinitive', sub: 'nous devons faire la queue, il sait nager' },
+  { k: 'likes', name: 'aimer, adorer, détester, préférer + infinitive', sub: 'j’adore crier, je préfère voir le spectacle' },
+  { k: 'neg', name: 'Saying no and asking', sub: 'je ne peux pas nager · tu sais lire le plan ?' },
+];
+let PK_pick = { pv: true, ds: true, likes: true, neg: true };
+
+function PK_table(vs) {
+  return `<table class="pk-t"><tr><th></th>${vs.map(v => `<th>${esc(v)}</th>`).join('')}</tr>` +
+    PK_WHO.map((w, i) => `<tr><td>${w}</td>${vs.map(v => `<td>${esc(PK_V[v].f[i])}</td>`).join('')}</tr>`).join('') +
+    `<tr><td></td>${vs.map(v => `<td class="pk-en">${esc(PK_V[v].en)}</td>`).join('')}</tr></table>`;
+}
+function PK_help(vs, extra) {
+  return `<strong>The first verb changes. The second verb stays in the infinitive.</strong>${PK_table(vs)}` +
+    `<div class="note">je <b>peux</b> <i>manger</i> une glace = I can eat an ice cream · nous <b>devons</b> <i>faire</i> la queue = we have to queue` +
+    `<br>Saying no: <b>ne … pas</b> goes round the first verb: il <b>ne</b> veut <b>pas</b> nager · je <b>n’</b>aime <b>pas</b> crier.${extra || ''}</div>`;
+}
+const PK_MEAN = '<br><b>pouvoir</b> = can (able, allowed) · <b>savoir</b> = can (know how to) · <b>devoir</b> = must, have to · <b>vouloir</b> = want';
+
+// why a wrong answer is wrong
+function PK_why(q, t) {
+  const n = norm(t), inf = q.act.inf;
+  if (n.includes(' ' + norm(PK_conjInf(inf)) + ' ') || n.endsWith(' ' + norm(PK_conjInf(inf)))) return `The second verb stays in the infinitive: <em>${esc(inf)}</em>, not ${esc(PK_conjInf(inf))}.`;
+  if (n === q.v || n.includes(' ' + q.v + ' ') || n.startsWith(q.v + ' ')) return `Change the first verb to match ${esc(q.p)}: <em>${esc(PK_form(q.v, q.p))}</em>.`;
+  const tok = n.split(/[\s’']/);
+  for (const v of Object.keys(PK_V)) {
+    if (v === q.v && tok.includes(norm(PK_form(v, q.p)))) continue;
+    const i = PK_V[v].f.findIndex(f => tok.includes(norm(f)));
+    if (i < 0) continue;
+    if (v !== q.v) return `<em>${esc(PK_V[v].f[i])}</em> is from <em>${esc(v)}</em> (${esc(PK_V[v].en)}).${q.g === 'ds' || q.g === 'pv' ? PK_MEAN : ''}`;
+    if (i !== PK_PI[q.p]) return `<em>${esc(PK_V[v].f[i])}</em> goes with ${esc(PK_WHO[i])}. With ${esc(q.p)}, use <em>${esc(PK_form(q.v, q.p))}</em>.`;
+  }
+  if (q.type === 'neg' || q.type === 'negT') {
+    if (!/\bne\b|n'/.test(n)) return 'You need both parts: <em>ne … pas</em>.';
+    return `<em>ne</em> goes just before the first verb and <em>pas</em> just after it: ${esc(q.answer)}`;
+  }
+  return 'Check the first verb, then keep the second verb in the infinitive.';
+}
+
+function PK_q(g, type) {
+  const vs = g === 'pv' ? ['pouvoir', 'vouloir'] : g === 'ds' ? ['devoir', 'savoir'] : g === 'likes' ? PK_LIKES : ['pouvoir', 'vouloir', 'devoir', 'savoir', 'aimer'];
+  const neg = g === 'neg' && type !== 'ask';
+  const v = pick(vs), a = pick(PK_ACTS.filter(x => (!neg || PK_negOK(x)) && (v !== 'savoir' || PK_SKILL(x))));
+  let p = pick(PK_PRON);
+  const f = PK_form(v, p);
+  const q = { mode: 'parc', g, type, v, p, act: a, topic: `${v} (${PK_V[v].en.split(',')[0]})`, revise: `${p} ${f} + infinitive` };
+  q.answer = PK_fr(v, p, a, neg); q.en = PK_en(v, p, a, neg) + '.';
+  q.help = PK_help(g === 'likes' ? PK_LIKES : g === 'neg' ? PK_MODALS : vs, g === 'likes' ? '' : PK_MEAN);
+  q.why = t => PK_why(q, t);
+  const pic = `<div class="q-pic pk-pic">${PK_spr(a.pic)}${g === 'likes' ? PK_spr({ aimer: 'aime', adorer: 'adore', 'détester': 'deteste', 'préférer': 'prefere' }[v]) : ''}</div>`;
+  const gapLine = `${cap(p === 'je' && vowel(f) ? 'je / j’' : p)} <span class="gap">&nbsp;?&nbsp;</span> ${esc(a.fr)}.`;
+  if (type === 'form' || type === 'typed') {
+    q.prompt = type === 'typed' ? `Type the right form of ${v}.` : `Which form of ${v}?`;
+    q.body = pic + `<div class="q-fr">${gapLine}</div><div class="q-en">${esc(q.en)}</div>`;
+    if (type === 'form') q.opts = mcq(f, shuffle(PK_V[v].f.filter(x => x !== f)).concat([v]));
+    else { q.accept = [f, q.answer, (p === 'je' && vowel(f) ? 'j’' : '') + f]; q.placeholder = `${v} …`; q.topic = `${v}: the six forms`; }
+  } else if (type === 'right') {
+    q.prompt = 'Which sentence is right?';
+    q.body = pic + `<div class="q-en">${esc(q.en)}</div>`;
+    const sub = PK_subj(p, f);
+    q.opts = mcq(q.answer, [cap(`${sub}${f} ${a.fr.replace(a.inf, PK_conjInf(a.inf))}`) + '.', cap(`${p} ${v} ${a.fr}`) + '.',
+      cap(`${PK_subj(p, PK_V[v].f[(PK_PI[p] + 3) % 6])}${PK_V[v].f[(PK_PI[p] + 3) % 6]} ${a.fr}`) + '.']);
+  } else if (type === 'en') {
+    q.prompt = 'What does this mean in English?';
+    q.body = pic + `<div class="q-fr">${esc(q.answer)}</div>`;
+    q.opts = mcq(q.en, shuffle(vs.length > 1 ? vs : PK_MODALS).filter(x => x !== v).map(x => PK_en(x, p, a, false) + '.').concat(PK_MODALS.filter(x => x !== v).map(x => PK_en(x, p, a, false) + '.')));
+    q.why = t => { const x = Object.keys(PK_V).find(x => norm(PK_en(x, p, a, false) + '.') === norm(t)); return x ? `That would be <em>${esc(PK_fr(x, p, a, false))}</em> <em>${esc(f)}</em> is from <em>${esc(v)}</em> (${esc(PK_V[v].en)}).` : ''; };
+  } else if (type === 'fr') {
+    q.prompt = 'How do you say this in French?';
+    q.body = pic + `<div class="q-fr">${esc(q.en)}</div>`;
+    const others = (vs.length > 1 ? vs : PK_MODALS).filter(x => x !== v).map(x => PK_fr(x, p, a, false));
+    q.opts = mcq(q.answer, shuffle(others).concat([cap(`${PK_subj(p, f)}${f} ${a.fr.replace(a.inf, PK_conjInf(a.inf))}`) + '.']));
+  } else if (type === 'neg' || type === 'negT') {
+    const pos = PK_fr(v, p, a, false), sub = cap(p);
+    q.prompt = type === 'negT' ? 'Make it negative. Type the whole sentence.' : 'Make it negative.';
+    q.body = pic + `<div class="q-fr">${esc(pos)}</div><div class="q-en">${esc(PK_en(v, p, a, false))}. → ${esc(q.en)}</div>`;
+    q.topic = 'ne … pas round the first verb'; q.revise = q.answer;
+    if (type === 'neg') q.opts = mcq(q.answer, [`${sub} ${vowel(f) ? 'n’' : 'ne '}${f} ${a.inf} pas ${a.fr.slice(a.inf.length + 1)}.`, `${sub} ne pas ${f} ${a.fr}.`, `${sub} ${vowel(f) ? 'n’' : 'ne '}${f} ${a.fr} pas.`]);
+    else { q.accept = [q.answer]; q.placeholder = 'Je ne …'; q.wb = 'in French, with ne … pas'; }
+  } else if (type === 'ask') {
+    const qv = pick(['pouvoir', 'vouloir', 'devoir', 'savoir', 'aimer']), qa = pick(qv === 'savoir' ? PK_ACTS.filter(PK_SKILL) : PK_ACTS);
+    q.v = qv; q.p = 'tu'; q.act = qa;
+    q.answer = `Tu ${PK_form(qv, 'tu')} ${qa.fr} ?`; q.en = `${PK_Q[qv]} ${qv === 'aimer' ? qa.ing : qa.en}?`;
+    q.topic = 'asking with tu'; q.revise = q.answer;
+    q.prompt = 'How do you ask this?';
+    q.body = `<div class="q-pic pk-pic">${PK_spr(qa.pic)}</div><div class="q-fr">${esc(q.en)}</div>`;
+    q.opts = mcq(q.answer, shuffle(['pouvoir', 'vouloir', 'devoir', 'savoir', 'aimer'].filter(x => x !== qv)).map(x => `Tu ${PK_form(x, 'tu')} ${qa.fr} ?`));
+    q.why = t => { const x = Object.keys(PK_Q).find(x => norm(`Tu ${PK_form(x, 'tu')} ${qa.fr} ?`) === norm(t)); return x ? `<em>tu ${esc(PK_form(x, 'tu'))}</em> asks “${esc(PK_Q[x].toLowerCase())} …?”.` : ''; };
+  }
+  return q;
+}
+function PK_build(count, mc, typed) {
+  const groups = PK_GROUPS.filter(g => PK_pick[g.k]).map(g => g.k);
+  const MC = { pv: ['form', 'right', 'en', 'fr'], ds: ['form', 'right', 'en', 'fr'], likes: ['form', 'right', 'en', 'fr'], neg: ['neg', 'neg', 'ask', 'ask'] };
+  const TY = { pv: ['typed'], ds: ['typed'], likes: ['typed'], neg: ['negT'] };
+  const kinds = [];
+  for (const g of groups) { if (mc) MC[g].forEach(t => kinds.push([g, t])); if (typed) TY[g].forEach(t => kinds.push([g, t])); }
+  if (!kinds.length) return [];
+  const qs = []; let cyc = [];
+  for (let guard = 0; qs.length < count && guard < 600; guard++) {
+    if (!cyc.length) cyc = shuffle(kinds);
+    const [g, t] = cyc.shift(), q = PK_q(g, t);
+    if (qs.some(x => x.answer === q.answer)) continue;
+    qs.push(q);
+  }
+  return qs;
+}
+
+// ════════════════ MODE 4 · LE PARC D'ATTRACTIONS ════════════════
+const PARC_SUNSET = [0.98, 0.72, 0.52], PARC_SKY = [0.6, 0.78, 0.96];
+const WHEEL_X = 105, WHEEL_Y = G + 13, WHEEL_R = 11;
+// a market stall against a hedge: back wall, roof, posts and a counter with the lock in the middle
+function parcStall(x, dir, lockB, tent, room, k) {
+  const zb = dir > 0 ? Z0 + 1 : Z1 - 1, zc = zb + dir;
+  fill(x - 1, G, zb, x + 1, G + 2, zb, tent);
+  fill(x - 1, G + 3, zb, x + 1, G + 3, zc, tent); fill(x - 1, G + 3, zc + dir, x + 1, G + 3, zc + dir, B.AWNING);
+  fill(x - 1, G + 1, zc, x - 1, G + 2, zc, B.POLE); fill(x + 1, G + 1, zc, x + 1, G + 2, zc, B.POLE);
+  setRaw(x - 1, G, zc, B.COUNTER2); setRaw(x + 1, G, zc, B.COUNTER2);
+  if (room == null) setRaw(x, G, zc, lockB); else addLock(room, k, x, G, zc, lockB);
+}
+const PARC = {
+  key: 'parc', num: 4, title: 'Le parc d’attractions', grammar: 'pouvoir, vouloir, devoir, savoir, aimer … + infinitive', icon: 'roue',
+  logo: 'LE PARC MAGIQUE', splash: ['On peut tout faire!', 'Tu veux une glace?', 'Il faut faire la queue!', 'Je sais crier très fort!'],
+  groups: PK_GROUPS, picks: () => PK_pick, setPicks: p => { PK_pick = p; }, buildQs: PK_build,
+  count: () => PK_GROUPS.filter(g => PK_pick[g.k]).length * 300,
+  loading: 'Buying the tickets…', found: 'Tokens found', unit: 'zones', labels: ['ZONE I', 'ZONE II', 'ZONE III'],
+  lastMsg: 'All fifteen tokens! The big wheel is waiting. Go!',
+  doorMsg: r => `The turnstile to ${PARC.rooms[r + 1].name.toLowerCase()} is open.`,
+  start: { x: 7.5, z: 48.5, yaw: Math.PI / 2 },
+  rooms: [
+    { name: 'L’entrée', en: 'the entrance', intro: 'Five tokens are stuck in the stalls: tickets, ice cream, candyfloss, lemonade and teddy bears.' },
+    { name: 'Les manèges', en: 'the rides', intro: 'The carousel, the bumper cars and the photo booth. Hold on tight!' },
+    { name: 'Les frissons', en: 'the thrills', intro: 'The haunted house and the rollercoaster. Do not scream. Well, maybe a little.' },
+  ],
+  final: { name: 'La grande roue', en: 'the big wheel', intro: 'Walk up to the big wheel and climb aboard.' },
+  item: () => ['un jeton', 'a token', 'jeton'],
+  story: {
+    h: 'Le Parc Magique', when: 'LE PARC MAGIQUE · SAMEDI · 17H30',
+    body: '<p>It is Saturday, and you are at <b>le Parc Magique</b> with your friends Léo and Inès. You have saved the best ride for last: <b>la grande roue</b>, the big wheel. At sunset you can see the whole park from the top.</p>' +
+      '<p>But <b>Monsieur Manège</b>, the owner, has a rule: nobody rides the big wheel without <b>fifteen golden tokens</b>. The tokens are stuck in the stalls, the rides and the haunted graveyard, and each one comes out only for a perfect sentence with <b>a modal verb + an infinitive</b>.</p>' +
+      '<p>The park closes at seven. Allez, vite!</p>',
+    how: ['There are <b>three zones</b>: l’entrée, les manèges and les frissons. Each hides <b>5 tokens</b>.', '<b>✦ Golden sparkles</b> mark a stall, a ride, a control panel or a gravestone. Press <b>E</b> (on a tablet, tap <b>USE</b>) and answer the question.',
+      'The first verb changes to match the person: je <b>peux</b>, nous <b>devons</b>, elles <b>savent</b>. The second verb <b>stays in the infinitive</b>: manger, faire, voir.', 'With 5 tokens, the turnstile to the next zone opens. Then ride the big wheel!'],
+    btn: 'Allons-y! ▶',
+  },
+  roomAt: rowRoomAt,
+  titleCam: t => [[58 + Math.sin(t) * 52, G + 24, 48 + Math.cos(t) * 52], [58, G + 4, 48]],
+  sky: r => r >= 2 ? PARC_SUNSET : PARC_SKY, fog: () => [50, 160],
+  build() {
+    setWorldSize(112, 40, 96, 4); resetWorldState(); seed = 1717; world.fill(0);
+    fill(0, 0, 0, W - 1, G - 2, D - 1, B.TARMAC); fill(0, G - 1, 0, W - 1, G - 1, D - 1, B.GRASS);
+    const floors = [B.PPAVE, B.PPAVE, B.PPAVE, B.PPAVE];
+    for (let r = 0; r < 4; r++) {
+      rowRoom(r, { floor: floors[r], wall: B.HEDGE, ceil: false, h: 4, gateBlock: B.TURNSTILE, endWall: B.HEDGE });
+      for (let x = RX[r]; x <= RX[r + 1]; x += 2) { setRaw(x, G + 4, Z0, B.BULBS); setRaw(x, G + 4, Z1, B.BULBS); }
+    }
+    // outside: trees, and a big striped circus tent to the north
+    for (let x = 6; x < 108; x += 7) { tree(x, 28 - (x % 3), 4 + (x % 2)); tree(x + 3, 68 + (x % 4), 4); }
+    for (let y = 0; y < 14; y++) { const r = 11 - y * 0.8; for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) { const d = Math.hypot(x, z); if (d <= r && d > r - 1.3) setRaw(50 + x, G + y, 14 + z, Math.floor((Math.atan2(z, x) + Math.PI) * 8 / Math.PI) % 2 ? B.TENTB : B.TENTR); } }
+    fill(50, G + 14, 14, 50, G + 17, 14, B.POLE); setRaw(50, G + 18, 14, B.FLAG);
+    // the rollercoaster, outside the south hedge: a ring of track that climbs and dips
+    for (let i = 0; i < 360; i++) {
+      const a = i / 360 * Math.PI * 2, x = Math.round(66 + Math.cos(a) * 28), z = Math.round(80 + Math.sin(a) * 10), y = Math.round(G + 7 + Math.sin(a * 3) * 4 + Math.cos(a) * 2);
+      setRaw(x, y, z, B.RAILT);
+      if (i % 9 === 0) fill(x, G, z, x, y - 1, z, B.SUPPORT);
+    }
+    // I · l'entrée: five stalls and a fountain
+    let x0 = RX[0];
+    fill(x0, G, 45, x0, G + 6, 45, B.TENTR); fill(x0, G, 51, x0, G + 6, 51, B.TENTR); fill(x0, G + 6, 45, x0, G + 6, 51, B.TENTB); fill(x0, G + 7, 46, x0, G + 7, 50, B.BULBS);
+    parcStall(x0 + 5, 1, B.GUICHET, B.TENTB, 0, 0);
+    parcStall(x0 + 10, -1, B.GLACIER, B.TENTR, 0, 1);
+    parcStall(x0 + 15, 1, B.BARBEM, B.TENTR, 0, 2);
+    parcStall(x0 + 20, -1, B.LIMO, B.TENTB, 0, 3);
+    parcStall(x0 + 25, 1, B.PRIZE, B.TENTR, 0, 4);
+    parcStall(x0 + 26, -1, B.PRIZED, B.TENTB);
+    fill(x0 + 14, G, 46, x0 + 18, G, 50, B.PLINTH); fill(x0 + 15, G, 47, x0 + 17, G, 49, B.AIR); fill(x0 + 15, G - 1, 47, x0 + 17, G - 1, 49, B.SEINE); fill(x0 + 16, G, 48, x0 + 16, G + 1, 48, B.PLINTH);
+    [[x0 + 8, 41], [x0 + 22, 55]].forEach(([x, z]) => setRaw(x, G, z, B.BENCH));
+    addNote(x0 + 2, G, 53, B.PLANPARCD, { title: 'Bienvenue au Parc Magique!', fr: 'Ici, on peut manger, on peut crier et on peut gagner des nounours.', en: 'Here, you can eat, you can scream and you can win teddy bears.', about: 'France has some huge theme parks. The oldest still open, the Jardin d’Acclimatation in Paris, opened in 1860, and its little train still runs.' });
+    // II · les manèges: the carousel, the bumper cars and the photo booth
+    x0 = RX[1];
+    const cx = x0 + 12, cz = 48;
+    for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) { const d = Math.hypot(x, z); if (d <= 4.6) setRaw(cx + x, G - 1, cz + z, B.CARFLOOR); if (d <= 5.4) setRaw(cx + x, G + 4, cz + z, d > 4.6 ? B.BULBS : B.TENTR); if (d <= 3.4) setRaw(cx + x, G + 5, cz + z, B.TENTB); if (d <= 1.6) setRaw(cx + x, G + 6, cz + z, B.TENTR); }
+    fill(cx, G, cz, cx, G + 3, cz, B.POLE); setRaw(cx, G + 7, cz, B.FLAG);
+    [[3, 0], [-3, 0], [0, 3], [2, 2], [-2, 2], [2, -2], [-2, -2]].forEach(([x, z]) => { setRaw(cx + x, G, cz + z, B.HORSE); fill(cx + x, G + 1, cz + z, cx + x, G + 3, cz + z, B.POLE); });
+    addLock(1, 0, cx, G, cz - 3, B.HORSEL); fill(cx, G + 1, cz - 3, cx, G + 3, cz - 3, B.POLE);
+    addLock(1, 1, x0 + 6, G, 43, B.PUPITRE);
+    fill(x0 + 18, G - 1, 52, x0 + 28, G - 1, 60, B.ARENA);
+    fill(x0 + 18, G, 52, x0 + 28, G, 52, B.COUNTER2); fill(x0 + 18, G, 52, x0 + 18, G, 60, B.COUNTER2); fill(x0 + 28, G, 52, x0 + 28, G, 60, B.COUNTER2);
+    fill(x0 + 22, G, 52, x0 + 24, G, 52, B.AIR);
+    [[x0 + 20, 55], [x0 + 26, 54], [x0 + 21, 59], [x0 + 26, 58]].forEach(([x, z]) => setRaw(x, G, z, B.AUTO));
+    addLock(1, 2, x0 + 23, G, 57, B.AUTOL);
+    addLock(1, 3, x0 + 26, G, 50, B.PUPITRE);
+    addLock(1, 4, x0 + 4, G, Z0 + 1, B.PHOTOB); setRaw(x0 + 4, G + 1, Z0 + 1, B.TENTB); setRaw(x0 + 3, G, Z0 + 1, B.TENTB); setRaw(x0 + 5, G, Z0 + 1, B.TENTB);
+    parcStall(x0 + 24, 1, B.BARBED, B.TENTB);
+    setRaw(x0 + 14, G, 58, B.BENCH);
+    // III · les frissons: the haunted house, its graveyard and the rollercoaster station
+    x0 = RX[2];
+    fill(x0 + 4, G, Z0 + 1, x0 + 20, G + 6, Z0 + 8, B.DPLANK);
+    for (let k = 0; k < 4; k++) fill(x0 + 4 + k, G + 7 + k, Z0 + 1, x0 + 20 - k, G + 7 + k, Z0 + 8, B.DPLANK);
+    for (const x of [x0 + 6, x0 + 10, x0 + 14, x0 + 18]) { setRaw(x, G + 2, Z0 + 8, B.HWIN); setRaw(x, G + 5, Z0 + 8, B.HWIN); }
+    fill(x0 + 12, G, Z0 + 8, x0 + 12, G + 1, Z0 + 8, B.WOODD);
+    fill(x0 + 3, G - 1, Z0 + 9, x0 + 21, G - 1, Z0 + 13, B.GRAVE);
+    [[x0 + 5, Z0 + 11], [x0 + 9, Z0 + 12], [x0 + 15, Z0 + 10], [x0 + 19, Z0 + 12]].forEach(([x, z]) => setRaw(x, G, z, B.TOMBED));
+    addLock(2, 0, x0 + 7, G, Z0 + 10, B.TOMBE); addLock(2, 1, x0 + 17, G, Z0 + 11, B.TOMBE);
+    fill(x0 + 3, G - 1, 58, x0 + 27, G - 1, 59, B.RAILT);
+    fill(x0 + 3, G + 4, 56, x0 + 27, G + 4, Z1 - 1, B.TENTB);
+    for (const x of [x0 + 3, x0 + 15, x0 + 27]) fill(x, G, 56, x, G + 3, 56, B.POLE);
+    [[x0 + 6, 58], [x0 + 6, 59], [x0 + 8, 58], [x0 + 8, 59], [x0 + 20, 59]].forEach(([x, z]) => setRaw(x, G, z, B.WAGON));
+    addLock(2, 2, x0 + 10, G, 58, B.WAGONL); setRaw(x0 + 10, G, 59, B.WAGON);
+    addLock(2, 3, x0 + 22, G, 59, B.WAGONL); setRaw(x0 + 22, G, 58, B.WAGON);
+    addLock(2, 4, x0 + 26, G, 44, B.PLANPARC);
+    addNote(x0 + 13, G, 54, B.PLANPARCD, { title: 'Les montagnes russes', fr: 'Attention! On ne peut pas monter si on est trop petit.', en: 'Careful! You can’t ride if you are too small.', about: 'In French a rollercoaster is “les montagnes russes”: the Russian mountains. In Russia, they call it “the American mountains”.' });
+    // IV · la grande roue
+    for (let y = G - 1; y < H; y++) for (let z = Z0; z <= Z1; z++) {
+      const d = Math.hypot(y - WHEEL_Y, z - 48);
+      if (Math.abs(d - WHEEL_R) < 0.55) setRaw(WHEEL_X, y, z, (Math.round(Math.atan2(y - WHEEL_Y, z - 48) * 10) % 2) ? B.WHEEL : B.BULBS);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      for (let s = 0; s < WHEEL_R; s += 0.4) setRaw(WHEEL_X, Math.round(WHEEL_Y + Math.sin(a) * s), Math.round(48 + Math.cos(a) * s), B.WHEEL);
+      const gy = Math.round(WHEEL_Y + Math.sin(a) * WHEEL_R) - 1, gz = Math.round(48 + Math.cos(a) * WHEEL_R);
+      fill(WHEEL_X - 1, gy, gz, WHEEL_X + 1, gy, gz, [B.GONDR, B.GONDB, B.GONDY][i % 3]);
+    }
+    fill(WHEEL_X - 1, WHEEL_Y - 1, 47, WHEEL_X + 1, WHEEL_Y + 1, 49, B.WHEEL);
+    for (const sz of [-1, 1]) for (let s = 0; s <= 1; s += 0.02) { const z = Math.round(48 + sz * 7 * (1 - s)), y = Math.round(G + (WHEEL_Y - G) * s); setRaw(WHEEL_X + 1, y, z, B.WHEEL); }
+    fill(RX[3] + 2, G - 1, 46, WHEEL_X - 1, G - 1, 50, B.CARFLOOR);
+  },
+  spawn(add) {
+    const x1 = RX[1], x2 = RX[2];
+    add({ name: 'Monsieur Manège', x: 9.5, z: 44.5, h: 0, tunic: [0.72, 0.1, 0.14], tile: TX.jacket, legs: [0.12, 0.12, 0.16], hair: [0.2, 0.15, 0.1], face: TX.faceMous, tophat: true,
+      say: [['Bienvenue au Parc Magique!', 'Welcome to the Magic Park!'], ['Tu veux faire la grande roue? Tu dois trouver quinze jetons!', 'Do you want to go on the big wheel? You have to find fifteen tokens!'], ['Ici, on peut tout faire!', 'Here, you can do everything!']] });
+    add({ name: 'Léo', scale: 0.78, mode: 'loop', path: [[12.5, 42.5], [26.5, 42.5], [26.5, 54.5], [12.5, 54.5]], speed: 1.6, tunic: [0.2, 0.45, 0.85], hair: [0.35, 0.22, 0.12],
+      say: [['Je veux monter dans les montagnes russes!', 'I want to ride the rollercoaster!'], ['Je ne peux pas trouver Inès.', 'I can’t find Inès.'], ['J’adore manger une glace!', 'I love eating ice cream!']] });
+    add({ name: 'Le glacier', x: 17.5, z: 58.5, h: 0, tunic: [0.95, 0.95, 0.95], tile: TX.jacket, legs: [0.9, 0.9, 0.95], toque: true,
+      say: [['Vous voulez manger une glace?', 'Do you want to eat an ice cream?'], ['Fraise ou menthe?', 'Strawberry or mint?']] });
+    add({ name: 'Inès', scale: 0.72, x: x1 + 8.5, z: 55.5, h: 0, longHair: true, tunic: [0.9, 0.4, 0.6], hair: [0.12, 0.08, 0.06],
+      say: [['Je suis trop petite pour les montagnes russes.', 'I am too small for the rollercoaster.'], ['Je préfère faire le carrousel!', 'I prefer going on the carousel!'], ['Tu sais nager? Moi, je sais nager!', 'Do you know how to swim? I know how to swim!']] });
+    add({ name: 'Nounours', mode: 'loop', path: [[x1 + 8.5, 39.5], [x1 + 27.5, 39.5], [x1 + 27.5, 41.5], [x1 + 8.5, 41.5]], speed: 1.2, tunic: [0.55, 0.36, 0.2], skin: [0.6, 0.4, 0.22], hair: [0.55, 0.36, 0.2], legs: [0.55, 0.36, 0.2], face: TX.faceBear, ears: true, belly: true,
+      say: [['Je suis Nounours, la mascotte!', 'I am Nounours, the mascot!'], ['Tu peux prendre une photo avec moi!', 'You can take a photo with me!'], ['Je ne sais pas conduire les autos tamponneuses.', 'I don’t know how to drive the bumper cars.']] });
+    add({ name: 'La pilote', x: x1 + 20.5, y: G, z: 56.5, h: Math.PI / 2, sit: true, fixedH: true, drop: -0.7, tunic: [0.95, 0.75, 0.1], cap: true,
+      say: [['Vroum! J’adore conduire les autos tamponneuses!', 'Vroom! I love driving the bumper cars!'], ['Attention! Je ne peux pas freiner!', 'Look out! I can’t brake!']] });
+    add({ name: 'Le fantôme', mode: 'loop', path: [[x2 + 4.5, 48.5], [x2 + 20.5, 48.5], [x2 + 20.5, 51.5], [x2 + 4.5, 51.5]], speed: 0.8, tunic: [0.96, 0.96, 0.99], skin: [0.96, 0.96, 0.99], hair: [0.96, 0.96, 0.99], legs: [0.96, 0.96, 0.99], face: TX.faceGhost, armsOut: true,
+      say: [['Bouh!', 'Boo!'], ['Tu veux visiter ma maison? Hé hé hé…', 'Do you want to visit my house? Heh heh heh…'], ['Je ne sais pas nager. Je suis un fantôme.', 'I don’t know how to swim. I am a ghost.']] });
+    add({ name: 'Le contrôleur', x: x2 + 14.5, z: 54.5, h: 0, tunic: [0.2, 0.3, 0.7], tile: TX.jacket, cap: true, face: TX.faceMous,
+      say: [['Vous devez faire la queue!', 'You have to queue!'], ['Les enfants ne peuvent pas monter: ils sont trop petits.', 'The children can’t ride: they are too small.'], ['Vous devez crier très fort!', 'You have to scream really loudly!']] });
+    add({ name: 'Madame Roue', x: 100.5, z: 44.5, h: Math.PI / 2, tunic: [0.95, 0.75, 0.1], tile: TX.jacket, hair: [0.75, 0.72, 0.7], longHair: true, face: TX.faceGlasses,
+      say: [['Quinze jetons? Alors tu peux monter!', 'Fifteen tokens? Then you can get on!'], ['D’en haut, on peut voir tout le parc.', 'From the top, you can see the whole park.']] });
+  },
+  checks() { if (game.done[2] && roomAt() === 3 && P.x > 100 && !game.wheel) { game.wheel = true; startFinale(); } },
+  onFinale() { showSplash('LA GRANDE ROUE', 'Le Parc Magique', 'the Magic Park', 'Fifteen tokens. One big wheel. What a view!'); },
+  finaleCam(t) {
+    const a = -Math.PI / 2 + t * 0.3, ey = WHEEL_Y + Math.sin(a) * (WHEEL_R - 1.5), ez = 48 + Math.cos(a) * (WHEEL_R - 1.5);
+    return [[WHEEL_X - 2.2, ey + 0.6, ez], [WHEEL_X - 30, ey - 7 - Math.min(t, 8) * 0.4, 48 + (ez - 48) * 0.4]];
+  },
+  fx(room, gold) { if (game.done[2] && room === 3) for (let i = 0; i < 3; i++) spawn(WHEEL_X - 3 + Math.random() * 2, G + Math.random() * 2, 46 + Math.random() * 4, 0, 0.6, 0, 1, gold(), 0.08, 0); },
+  verdict(s, n) {
+    const p = s / n;
+    if (p >= 0.87) return { stars: 3, h: 'Magique!', quote: '“Magnifique! You can ride, you want to ride and you know how to ride. Here is a free candyfloss.” — Monsieur Manège' };
+    if (p >= 0.65) return { stars: 2, h: 'Très bien!', quote: '“Very good! Only a few wobbles, and the big wheel did not even notice.” — Monsieur Manège' };
+    if (p >= 0.4) return { stars: 1, h: 'Pas mal.', quote: '“Not bad. Remember: the first verb changes, the second verb stays in the infinitive. Je peux manger, not je peux mange!” — Monsieur Manège' };
+    return { stars: 0, h: 'Oh là là…', quote: '“The ghost is laughing at your verbs. Look at the help tables, then come back. The park is open tomorrow.” — Monsieur Manège' };
+  },
+  landmarks: [[19, G + 2, 48, 'L’entrée'], [46, G + 7, 48, 'Le carrousel'], [57, G + 1, 56, 'Les autos tamponneuses'], [76, G + 11, 38, 'La maison hantée'], [66, G + 9, 70, 'Les montagnes russes'], [50, G + 15, 14, 'Le cirque']],
+};
+const MODES = [LOUVRE, ECOLE, EIFFEL, PARC];
 
 // WEBGL
 // ════════════════════════════════════════════════════════════════
@@ -1942,6 +2437,7 @@ function drawHuman(n) {
   if (n.cap) { nbox(n, 0, 1.88 + b, 0, 0.5, 0.1, 0.5, n.tunic, P0); nbox(n, 0, 1.84 + b, 0.27, 0.46, 0.04, 0.16, [0.1, 0.1, 0.1], P0); }
   if (n.tophat) { nbox(n, 0, 1.88 + b, 0, 0.6, 0.05, 0.6, [0.08, 0.08, 0.1], P0); nbox(n, 0, 2.08 + b, 0, 0.4, 0.4, 0.4, [0.08, 0.08, 0.1], P0); }
   if (n.beard) nbox(n, 0, 1.42 + b, 0.2, 0.4, 0.18, 0.08, n.hair, P0);
+  if (n.ears) for (const sd of [-1, 1]) nbox(n, sd * 0.2, 1.88 + b, -0.02, 0.16, 0.16, 0.1, n.hair, P0);
 }
 function drawSnail(n) {
   const wob = n.moving ? Math.sin(n.phase * 3) * 0.02 : 0;
@@ -2067,7 +2563,7 @@ function loadMode(i) {
   store.set('mode', i);
 }
 function newGame() {
-  $('loading').textContent = { louvre: 'Tiptoeing past the guard…', ecole: 'Ringing the bell…', eiffel: 'Climbing the stairs…' }[MODE.key];
+  $('loading').textContent = MODE.loading || { louvre: 'Tiptoeing past the guard…', ecole: 'Ringing the bell…', eiffel: 'Climbing the stairs…' }[MODE.key];
   $('loading').classList.add('on');
   setTimeout(() => {
     MODE.build(); buildAll();
@@ -2120,7 +2616,7 @@ function updateHud() {
   else {
     name = `${ROMAN[here]} · ${MODE.rooms[here].name} (${MODE.rooms[here].en})`;
     const n = game.got[here];
-    if (n < PER) { goal = `${FOUND_WORD[MODE.key]}: ${n} of ${PER}`; hint = 'Look for ✦ golden sparkles.'; }
+    if (n < PER) { goal = `${MODE.found || FOUND_WORD[MODE.key]}: ${n} of ${PER}`; hint = 'Look for ✦ golden sparkles.'; }
     else if (MODE.key === 'eiffel') goal = here < 2 ? 'The lift is open: step inside to go up!' : 'All done! Enjoy the view…';
     else goal = here < 2 ? 'The door is open. Go on →' : `The door to ${MODE.final.name.toLowerCase()} is open →`;
   }
@@ -2141,7 +2637,7 @@ function showSplash(n, t, l, i) {
 }
 function roomSplash(r) {
   if (r === 3) return showSplash(MODE.title.toUpperCase(), MODE.final.name, MODE.final.en, MODE.final.intro);
-  const label = MODE.key === 'eiffel' ? ['1er ÉTAGE', '2e ÉTAGE', 'LE SOMMET'][r] : ['SALLE I', 'SALLE II', 'SALLE III'][r];
+  const label = MODE.labels ? MODE.labels[r] : MODE.key === 'eiffel' ? ['1er ÉTAGE', '2e ÉTAGE', 'LE SOMMET'][r] : ['SALLE I', 'SALLE II', 'SALLE III'][r];
   showSplash(label, MODE.rooms[r].name, MODE.rooms[r].en, MODE.rooms[r].intro);
 }
 
@@ -2284,8 +2780,8 @@ function unlock(L) {
   updateHud();
   if (game.got[r] < PER) { toast(`<span class="gold">+ ${esc(it[0])}</span><br>${esc(it[1])} · ${game.got[r]} of ${PER}`); return; }
   game.done[r] = true;
-  if (r === 2) toast(`<span class="gold">${PER} / ${PER}!</span><br>${LAST_MSG[MODE.key]}`, 4200);
-  else toast(`<span class="gold">${PER} / ${PER}!</span><br>${MODE.key === 'eiffel' ? 'The lift doors are open. Step inside to go up!' : `The door to ${MODE.rooms[r + 1].name} is open.`}`, 4200);
+  if (r === 2) toast(`<span class="gold">${PER} / ${PER}!</span><br>${MODE.lastMsg || LAST_MSG[MODE.key]}`, 4200);
+  else toast(`<span class="gold">${PER} / ${PER}!</span><br>${MODE.doorMsg ? MODE.doorMsg(r) : MODE.key === 'eiffel' ? 'The lift doors are open. Step inside to go up!' : `The door to ${MODE.rooms[r + 1].name} is open.`}`, 4200);
   if (GATES[r].length) setTimeout(() => openGate(r), 700);
   if (MODE.roomDone) MODE.roomDone(r);
 }
@@ -2312,11 +2808,11 @@ function rideLift(r) {
 function startFinale() {
   if (!game || mode === 'win') return;
   mode = 'finale'; game.finaleT = 0; game.finaleStart = performance.now();
-  setTimeout(() => { if (mode === 'finale') winGame(); }, 17000);
+  setTimeout(() => { if (mode === 'finale') winGame(); }, MODE.finaleLen || 17000);
   if (document.pointerLockElement) document.exitPointerLock();
   show(null); $('hud').classList.remove('on');
   sfx.win();
-  showSplash('LA VUE', 'Paris', 'la Ville Lumière', 'Your class is waving at you from the shop. Downstairs.');
+  if (MODE.onFinale) MODE.onFinale(); else showSplash('LA VUE', 'Paris', 'la Ville Lumière', 'Your class is waving at you from the shop. Downstairs.');
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -2432,7 +2928,7 @@ function winGame() {
     return `<tr><td class="n">${i + 1}</td><td><div class="q">${esc(r.q.answer)}</div><div class="a">${esc(r.q.en)}${r.peeked ? ' · used the help' : ''}</div></td>${m}</tr>`;
   }).join('') + `</table><p class="a" style="margin-top:10px">✔ right first time · ½ right on a later try or with help · ✘ not this time</p>`;
   $('winBody').innerHTML = h;
-  const nx = MODES[(MODES.indexOf(MODE) + 1) % 3];
+  const nx = MODES[(MODES.indexOf(MODE) + 1) % MODES.length];
   $('nextBtn').textContent = `Mode ${nx.num}: ${nx.title} ▶`;
   show('sWin'); $('sWin').scrollTop = 0;
 }
@@ -2454,6 +2950,7 @@ function buildSetup() {
     `<label class="tick"><input type="checkbox" data-qtype="${k}"><span class="box"></span><span>${n}<span class="ch">${d}</span></span></label>`).join('');
   $('startBtn').textContent = `Start: ${MODE.title} ▶`;
   $('logo').textContent = MODE.logo; $('splashTxt').textContent = pick(MODE.splash);
+  $('parcLinks').hidden = MODE.key !== 'parc';
   syncSetup();
 }
 function syncSetup() {
@@ -2468,7 +2965,7 @@ function syncSetup() {
   if (!MODE.groups.some(g => picks[g.k])) return warn('Tick at least one topic.');
   if (!qTypes.mc && !qTypes.typed) return warn('Tick at least one question type.');
   const n = MODE.count();
-  st.textContent = `${NQ} questions: 5 in each of the three ${MODE.key === 'eiffel' ? 'floors' : 'rooms'}, picked at random from ${n > 200 ? 'hundreds of' : 'about ' + n} possible questions.`;
+  st.textContent = `${NQ} questions: 5 in each of the three ${MODE.unit || (MODE.key === 'eiffel' ? 'floors' : 'rooms')}, picked at random from ${n > 200 ? 'hundreds of' : 'about ' + n} possible questions.`;
   st.className = 'status'; btn.disabled = false;
 }
 document.addEventListener('change', e => {
@@ -2582,7 +3079,7 @@ document.addEventListener('click', e => {
   if (t.closest('#resumeBtn')) { sfx.click(); enterPlay(); return; }
   if (t.closest('#quitBtn') || t.closest('#changeBtn')) { sfx.click(); toTitle(); return; }
   if (t.closest('#againBtn')) { sfx.click(); newGame(); return; }
-  if (t.closest('#nextBtn')) { sfx.click(); loadMode((MODES.indexOf(MODE) + 1) % 3); buildSetup(); mode = 'title'; game = null; show('sTitle'); return; }
+  if (t.closest('#nextBtn')) { sfx.click(); loadMode((MODES.indexOf(MODE) + 1) % MODES.length); buildSetup(); mode = 'title'; game = null; show('sTitle'); return; }
   if (t.closest('#skipBtn') && mode === 'finale') { winGame(); return; }
   if (mode === 'note' && t.closest('#noteClose')) { closeNote(); return; }
   if (mode !== 'question' || !cur) return;
@@ -2613,6 +3110,7 @@ function updateWorldFx(dt, room) {
   });
   if (MODE.key === 'eiffel' && room < 2 && game.done[room]) for (let i = 0; i < 3; i++) spawn(47 + Math.random() * 3, FLOORS[room] + 1 + Math.random() * 2, 47 + Math.random() * 3, 0, 0.5, 0, 0.9, gold(), 0.08, 0);
   if (MODE.key === 'louvre' && game.done[2]) for (let i = 0; i < 3; i++) spawn(100 + Math.random() * 4, G + 0.2 + Math.random() * 2, 46 + Math.random() * 4, 0, 0.6, 0, 1, gold(), 0.08, 0);
+  if (MODE.fx) MODE.fx(room, gold);
   if (MODE.key === 'ecole' && game.done[2]) for (let i = 0; i < 3; i++) spawn(109.5 + Math.random(), G + Math.random() * 3, 47 + Math.random() * 3, 0, 0.5, 0, 1, gold(), 0.08, 0);
 }
 function frame(now) {
@@ -2636,8 +3134,8 @@ function frame(now) {
   if (mode === 'title' || !game) { titleT += dt * 0.08; [eye, ctr] = MODE.titleCam(titleT); }
   else if (mode === 'finale') {
     game.finaleT = (performance.now() - game.finaleStart) / 1000;
-    const a = game.finaleT * 0.2 + 0.4, R = 62 + game.finaleT * 1.5;
-    eye = [48 + Math.sin(a) * R, G + 46 - game.finaleT * 0.6, 48 + Math.cos(a) * R]; ctr = [48, G + 22, 48];
+    if (MODE.finaleCam) [eye, ctr] = MODE.finaleCam(game.finaleT);
+    else { const a = game.finaleT * 0.2 + 0.4, R = 62 + game.finaleT * 1.5; eye = [48 + Math.sin(a) * R, G + 46 - game.finaleT * 0.6, 48 + Math.cos(a) * R]; ctr = [48, G + 22, 48]; }
   } else {
     shake = Math.max(0, shake - dt * 0.2);
     const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake, d = lookDir();
@@ -2704,7 +3202,8 @@ function frame(now) {
 buildModeCards();
 if (gl) {
   resize();
-  loadMode(Math.min(2, Math.max(0, store.get('mode', 0) | 0)));
+  const fromHash = MODES.findIndex(m => location.hash === '#' + m.key);
+  loadMode(fromHash >= 0 ? fromHash : Math.min(MODES.length - 1, Math.max(0, store.get('mode', 0) | 0)));
   requestAnimationFrame(frame);
 }
 buildSetup();
@@ -3148,7 +3647,7 @@ function wbItems() {
         fr.querySelectorAll('.gap').forEach(g => g.textContent = '___');
         prompt = fr.textContent.replace(/\s+/g, ' ').trim();
         sub = (enEl ? enEl.textContent : q.en || '').replace(/\s+/g, ' ').trim();
-      } else { prompt = q.en; sub = 'in French, with le, la, l’ or les'; }
+      } else { prompt = q.en; sub = q.wb || 'in French, with le, la, l’ or les'; }
       if (!prompt || seen.has(prompt)) return;
       seen.set(prompt, { prompt, sub, answers: q.accept.filter((a, i, A) => A.indexOf(a) === i) });
     });
