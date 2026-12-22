@@ -33,6 +33,9 @@ dump = subprocess.run(['node', '-e', "global.window={};require(process.argv[1]);
 D = json.loads(dump); SP, PAL, PL = D['SP'], D['PAL'], {p['fr']: p for p in D['P']}
 
 def spr(k):
+    png = os.path.join(root, 'img', k + '.png')
+    if os.path.exists(png):        # the Minecraft-style pictures of the places
+        return f'<svg class="sp" viewBox="0 0 10 10"><image href="data:image/png;base64,{b64(png)}" width="10" height="10"/></svg>'
     rows = SP[k]; n = len(rows)
     cells = ''.join(f'<rect x="{x}" y="{y}" width="1.02" height="1.02" fill="{PAL[c]}"/>' for y, row in enumerate(rows) for x, c in enumerate(row) if c != '.')
     return f'<svg class="sp" viewBox="0 0 {n} {n}" shape-rendering="crispEdges">{cells}</svg>'

@@ -34,7 +34,11 @@ window.VILLE = (() => {
     oui: ['..........', '........g.', '.......gg.', '......gg..', '.g...gg...', '.gg.gg....', '..ggg.....', '...g......', '..........', '..........'],
     non: ['..........', '.r......r.', '..r....r..', '...r..r...', '....rr....', '....rr....', '...r..r...', '..r....r..', '.r......r.', '..........'],
   };
+  // the places use the Minecraft-style pictures in img/ (one PNG each); the other icons are drawn from SP
+  const IMG = ['gare', 'cinema', 'piscine', 'supermarche', 'banque', 'poste', 'college', 'chateau', 'stade', 'musee', 'boulangerie', 'boucherie', 'restaurant', 'pharmacie', 'librairie', 'epicerie', 'eglise', 'marche', 'parc', 'patinoire', 'centrecommercial', 'centreloisirs', 'cafe', 'magasins'];
+  let base = 'img/';
   function spr(k, cls) {
+    if (IMG.includes(k)) return `<svg class="p8 ${cls || ''}" viewBox="0 0 10 10" aria-hidden="true"><image href="${base}${k}.png" width="10" height="10"/></svg>`;
     const rows = SP[k] || SP.star, n = rows.length; let r = '';
     rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`; }));
     return `<svg class="p8 ${cls || ''}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
@@ -85,5 +89,5 @@ window.VILLE = (() => {
   const WHEN = [['samedi', 'on Saturday'], ['ce soir', 'this evening'], ['cet après-midi', 'this afternoon'], ['dimanche matin', 'on Sunday morning'], ['ce weekend', 'this weekend']];
   const YES = [['Oui, je veux bien.', 'Yes, I’d like to.'], ['D’accord. Bonne idée !', 'OK. Good idea!'], ['Pourquoi pas ?', 'Why not?']];
   const NO = [['Désolé(e), je ne peux pas. Je dois faire mes devoirs.', 'Sorry, I can’t. I have to do my homework.'], ['Non, merci. Je ne veux pas.', 'No, thanks. I don’t want to.'], ['Tu rigoles ! Je déteste ça.', 'You’re joking! I hate that.']];
-  return { PAL, SP, spr, PLACES, vowel, cap, the, a, de, to, toWord, theEn, aEn, ALLER, PEN, goEn, WHEN, YES, NO };
+  return { PAL, SP, IMG, setBase: b => { base = b; }, spr, PLACES, vowel, cap, the, a, de, to, toWord, theEn, aEn, ALLER, PEN, goEn, WHEN, YES, NO };
 })();
