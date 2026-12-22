@@ -1,6 +1,6 @@
 # Les Mini-Jeux Français
 
-Four Minecraft-style French escape games in one page. Open `index.html` in a browser, or turn on GitHub Pages for this repo. There is nothing to install.
+Five Minecraft-style French escape games in one page. Open `index.html` in a browser, or turn on GitHub Pages for this repo. There is nothing to install.
 
 Each game has three rooms with five locks in each, so 15 questions. A setup screen lets the teacher choose the topics and the question types: multiple choice, typed answers with accent buttons, or both.
 
@@ -10,6 +10,7 @@ Each game has three rooms with five locks in each, so 15 questions. A setup scre
 | 2 | **L'école**: Madame Sévère has confiscated your pencil case | School subjects with le/la/l'/les, opinions and reasons (j'aime la musique parce que…), je suis fort(e) en…, and reading the timetable (à neuf heures et quart) |
 | 3 | **La tour Eiffel**: the lift left without you, and the pigeons are on strike | Prepositions of place (with pictures), au/à la/à l'/aux, à/en/au/dans (en ville, dans ma ville, à Paris, en France), and directions on a map |
 | 4 | **Le parc d'attractions**: fifteen golden tokens for a ride on the big wheel | pouvoir, vouloir, devoir, savoir and aimer, adorer, détester, préférer + infinitive; ne … pas round the first verb; asking with tu |
+| 5 | **Dans ma ville**: a town rallye round Belleville, fifteen stamps, then the view from the château | Places in town with le / la / l' / les, il y a un / une / des and il n'y a pas de, aller + au / à la / à l' / aux, on peut + infinitive, and inviting a friend out (tu veux sortir ?) |
 
 The vocabulary, genders and grammar come from the French department's own sheets:
 - the CE vocabulary list and the IIs CE vocab pack;
@@ -32,3 +33,13 @@ A theme-park unit on a modal verb + an infinitive, built for two one-hour lesson
 - `modaux/Fiche-modaux-lecon-1.pdf` and `modaux/Fiche-modaux-lecon-2.pdf`: four-page worksheets for each lesson (two pages of tasks with a story and a challenge, a help page, and the answers). Rebuild them with `python3 modaux/src/build_fiches.py` (needs node, Chrome and `npm i @fontsource/lexend`).
 
 The pages work on an iPad: every game is tap-only, apart from the typed answers. Lesson 2 links to the 3D park (`index.html#parc`), and Mode 4's title screen links back to both lessons and both worksheets.
+
+## Dans ma ville: two lessons (`ville/`)
+
+A town unit that follows the Year 6 Michaelmas scheme of work (places in town, il y a / il n'y a pas de, à + the article, on peut + infinitive, tu veux sortir ?). The places come from the Linguascope "En ville" and "Les magasins" sheets and Dynamo 1 Module 5; the same word list (`ville/data.js`) feeds the lessons, the worksheets and Mode 5.
+
+- `ville/lecon-1.html`: **les endroits, il y a**. Tap the place on a town map, sort le / la / l' / les, build "Dans ma ville, il y a … / il n'y a pas de …" sentences, and a bus race.
+- `ville/lecon-2.html`: **où vas-tu ? on peut … tu veux sortir ?** A shooting gallery for au / à la / à l' / aux, what you can do at each place, aller sentences, replying to invitations from your diary, and a bus race.
+- `ville/Fiche-ville-lecon-1.pdf` and `ville/Fiche-ville-lecon-2.pdf`: four-page worksheets (tasks, a challenge, a help page and answers). Rebuild them with `python3 ville/src/build_fiches.py`.
+
+On the title screen, each unit's lesson and worksheet buttons show only when its own mode is selected (Mode 4 for the modal verbs, Mode 5 for the town).

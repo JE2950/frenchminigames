@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dans ma ville · Leçon 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="../index.html#ville">◀ Les Mini-Jeux</a>
+  <h1>Dans ma ville<small>LEÇON 1 · LES ENDROITS · IL Y A / IL N’Y A PAS DE</small></h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <div class="row"><a class="mc-btn" href="Fiche-ville-lecon-1.pdf" target="_blank" download>Fiche (PDF)</a><a class="mc-btn go" href="lecon-2.html">Leçon 2 ▶</a></div>
+</div></header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="win" id="win" hidden><div class="gui"><h2 id="wh"></h2><p id="wp"></p><button class="mc-btn go" id="wok">Super !</button></div></div>
+<script src="data.js"></script>
+<script src="jeux.js"></script>
+<script>
+{
+const V = VILLE, J = Jeux, P = V.PLACES, cap = V.cap;
+const wrongA = p => p.g === 'pl' ? 'les ' + p.fr : (p.g === 'f' ? 'un ' : 'une ') + p.fr;          // the other gender
+const gender = p => p.g === 'pl' ? 'plural' : p.g === 'f' ? 'feminine' : 'masculine';
+const card = (ps, marks) => `<span class="pic">${ps.map((p, k) => `<span style="position:relative">${V.spr(p.pic)}<b style="position:absolute;right:-6px;top:-8px;font-size:22px;color:${marks[k] ? '#3d8a3d' : '#c0392b'}">${marks[k] ? '✓' : '✗'}</b></span>`).join('')}</span>`;
+const thereEn = p => p.g === 'pl' ? 'there are some shops' : `there is ${V.aEn(p)}`;
+const notEn = p => p.g === 'pl' ? 'there aren’t any shops' : `there isn’t ${V.aEn(p)}`;
+
+const HELP = `<table><tr><th>le (masculine)</th><th>la (feminine)</th><th>l’ (before a vowel)</th><th>les (plural)</th></tr>
+<tr><td>un cinéma</td><td>une piscine</td><td>une église · une épicerie</td><td>des magasins</td></tr></table>
+<p style="margin:8px 0 0"><b>Dans ma ville, il y a</b> + un / une / des = In my town there is / there are …<br>
+<b>Il n’y a pas de</b> + noun = there isn’t a … (un, une and des all become <b>de</b>, or <b>d’</b> before a vowel): il n’y a pas <b>de</b> piscine · il n’y a pas <b>d’</b>église.<br>
+<b>mais</b> = but · <b>par contre</b> = on the other hand</p>`;
+
+function mapGame() {
+  const board = J.shuf(P).slice(0, 12);
+  return { board, items: J.shuf(board).map(p => ({ q: `Où est ${V.the(p)} ?`, en: `Where is ${p.en}?`, a: p.fr })) };
+}
+function sortGame() {
+  const pool = J.shuf(P), out = [...pool.filter(p => p.art === 'l’' || p.art === 'les').slice(0, 2), ...pool.filter(p => p.art === 'le').slice(0, 5), ...pool.filter(p => p.art === 'la').slice(0, 5)];
+  return J.shuf(out).map(p => ({ html: `${V.spr(p.pic)}<span>___ ${p.fr}<br><small style="font-weight:400;color:#555">${p.en}</small></span>`, a: p.art, fr: `${V.the(p)} · ${p.en}`,
+    why: b => b === 'l’' ? `l’ only goes before a vowel or h, and ${p.fr} starts with “${p.fr[0]}”.` : V.vowel(p.fr) ? `${p.fr} starts with a vowel, so le or la shortens to l’.` : b === 'les' ? `${p.fr} is singular here: les is for plural nouns.` : `${p.fr} is ${gender(p)}.` }));
+}
+function buildGame() {
+  const pool = J.shuf(P), out = [];
+  for (let k = 0; k < 6; k++) {
+    const p = pool[k], yes = k % 2 === 0;
+    out.push(yes
+      ? { pic: card([p], [1]), en: `In my town, ${thereEn(p)}.`, parts: ['Dans ma ville,', 'il y a', V.a(p)], traps: [wrongA(p), 'il n’y a pas'], key: ['il y a', 'il n’y a pas'], fr: `Dans ma ville, il y a ${V.a(p)}.`,
+          why: w => w === 'il n’y a pas' ? 'Look at the card: ✓ means il y a.' : `${p.fr} is ${gender(p)}: ${V.a(p)}.` }
+      : { pic: card([p], [0]), en: `In my town, ${notEn(p)}.`, parts: ['Dans ma ville,', 'il n’y a pas', V.de(p)], traps: [V.a(p), 'il y a'], key: ['il y a', 'il n’y a pas'], fr: `Dans ma ville, il n’y a pas ${V.de(p)}.`,
+          why: w => w === 'il y a' ? 'Look at the card: ✗ means il n’y a pas.' : `After il n’y a pas, ${V.a(p).split(' ')[0]} becomes ${V.vowel(p.fr) ? 'd’' : 'de'}: il n’y a pas ${V.de(p)}.` });
+  }
+  for (let k = 6; k < 8; k++) {                                       // a contrast with mais
+    const p1 = pool[k], p2 = pool[k + 4];
+    out.push({ pic: card([p1, p2], [1, 0]), en: `${cap(thereEn(p1))}, but ${notEn(p2)}.`, parts: ['Il y a', V.a(p1), 'mais', 'il n’y a pas', V.de(p2)], traps: [wrongA(p1), V.a(p2)], key: ['il y a', 'il n’y a pas'],
+      fr: `Il y a ${V.a(p1)} mais il n’y a pas ${V.de(p2)}.`, why: w => w === V.a(p2) ? `After il n’y a pas, use ${V.vowel(p2.fr) ? 'd’' : 'de'}: pas ${V.de(p2)}.` : `${p1.fr} is ${gender(p1)}: ${V.a(p1)}.` });
+  }
+  return out;
+}
+function raceGame() {
+  const pool = J.shuf(P), out = [];
+  pool.slice(0, 3).forEach(p => {                                    // what is this place?
+    const others = J.shuf(P.filter(x => x !== p)).slice(0, 3).map(V.the);
+    out.push({ kind: 'mc', pic: V.spr(p.pic), q: 'Qu’est-ce que c’est ?', en: 'What is this place?', opts: [V.the(p), ...others], a: V.the(p), show: `${V.the(p)} · ${p.en}`, why: o => `That is ${P.find(x => V.the(x) === o).en}.` });
+  });
+  pool.slice(3, 5).forEach(p => out.push({ kind: 'mc', pic: V.spr(p.pic), q: `___ ${p.fr}`, en: p.en, opts: ['le', 'la', 'l’', 'les'], a: p.art, show: V.the(p), why: () => V.vowel(p.fr) ? 'It starts with a vowel.' : `${p.fr} is ${gender(p)}.` }));
+  const p1 = pool[5], p2 = pool[6];
+  out.push({ kind: 'mc', pic: V.spr(p1.pic), q: `Dans ma ville, il y a ___ ${p1.fr}.`, en: `In my town, ${thereEn(p1)}.`, opts: ['un', 'une', 'des', 'de'], a: V.a(p1).split(' ')[0], show: `Il y a ${V.a(p1)}.`, why: o => o === 'de' ? 'de only comes after il n’y a pas.' : `${p1.fr} is ${gender(p1)}.` });
+  out.push({ kind: 'mc', pic: V.spr(p2.pic), q: `Il n’y a pas ___${V.vowel(p2.fr) ? '' : ' '}${p2.fr}.`, en: `${cap(notEn(p2))}.`, opts: ['de', 'd’', V.a(p2).split(' ')[0], 'le'].filter((x, k, a) => a.indexOf(x) === k), a: V.vowel(p2.fr) ? 'd’' : 'de', show: `Il n’y a pas ${V.de(p2)}.`,
+    why: o => o === 'd’' || o === 'de' ? (V.vowel(p2.fr) ? 'Before a vowel, de shortens to d’.' : 'd’ is only for a vowel.') : 'After il n’y a pas, un/une/des become de.' });
+  pool.slice(7, 9).forEach(p => {                                    // On y va pour … (Linguascope, exercise 3)
+    const others = J.shuf(P.filter(x => x !== p)).slice(0, 3).map(V.the);
+    out.push({ kind: 'mc', q: `On y va pour ${p.go}.`, en: `You go there to ${p.goEn}.`, opts: [V.the(p), ...others], a: V.the(p), show: `${V.the(p)}: on y va pour ${p.go}.`, why: o => `At ${P.find(x => V.the(x) === o).en} you don’t usually ${p.goEn}.` });
+  });
+  const pt = pool[9];
+  out.push({ kind: 'typed', pic: V.spr(pt.pic), q: 'Write the place in French, with le, la, l’ or les:', en: pt.en, accept: [V.the(pt), V.the(pt).replace('’', "'")], ph: 'la …', show: V.the(pt), why: v => J.norm(v).endsWith(J.norm(pt.fr)) ? `Check the article: ${V.the(pt)}.` : `It is ${V.the(pt)}.` });
+  return out;
+}
+J.start({
+  key: 'ville-lecon-1', help: HELP,
+  tabs: [
+    { type: 'map', name: 'Le plan de la ville', en: 'The town map', icon: 'poste', inst: 'Read the question. Tap the right building on the map.<small>Où est … ? = Where is … ?</small>', make: mapGame },
+    { type: 'sort', name: 'Le, la, l’ ou les ?', en: 'Which article?', icon: 'eglise', inst: 'Every place has a gender. Tap the right word for “the”.<small>l’ goes before a vowel: l’église, l’épicerie</small>',
+      bins: [{ k: 'le', label: 'le', en: 'masculine' }, { k: 'la', label: 'la', en: 'feminine' }, { k: 'l’', label: 'l’', en: 'before a vowel' }, { k: 'les', label: 'les', en: 'plural' }], make: sortGame },
+    { type: 'build', name: 'Dans ma ville…', en: 'Il y a / il n’y a pas', icon: 'chateau', inst: 'Look at the card: ✓ = there is one, ✗ = there isn’t. Build the sentence. Two blocks are traps!<small>il n’y a pas + de: il n’y a pas de piscine</small>', make: buildGame },
+    { type: 'race', name: 'Le grand bus', en: 'The bus race', icon: 'bus', inst: 'Answer to drive the bus to the terminus. The last answer is typed: use the accent buttons.', make: raceGame },
+  ],
+});
+}
+</script>
+</body>
+</html>

@@ -53,6 +53,7 @@ button { font-family: inherit; }
 .status { margin-top: 14px; color: #bde6a8; font-size: .92rem; min-height: 1.2em; }
 .status.warn { color: #ffb36b; }
 .start-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.start-row[hidden] { display: none; }   /* each unit's lesson links show only under its own mode */
 .start-row .mc-btn.big { min-width: 300px; }
 .howto { text-align: left; background: rgba(0,0,0,.35); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5d5d5d; padding: 12px 18px 6px; margin: 6px auto 4px; max-width: 560px; }
 .howto h4 { margin: 0 0 6px; color: #ffe08a; letter-spacing: .08em; font-weight: 600; }
@@ -212,8 +213,9 @@ body.touch #touch.on { display: block; }
 .logo-sub { color: #ffe6b0; }
 .flagbar { display: flex; height: 8px; width: 220px; margin: 14px auto 0; }
 .flagbar span { flex: 1; } .flagbar span:nth-child(1) { background: #0055a4; } .flagbar span:nth-child(2) { background: #fff; } .flagbar span:nth-child(3) { background: #ef4135; }
-.mode-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; max-width: 1040px; margin-top: 20px; }
-@media (max-width: 900px) { .mode-cards { grid-template-columns: repeat(2, 1fr); } }
+.mode-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; width: 100%; max-width: 1200px; margin-top: 20px; }
+@media (max-width: 1100px) { .mode-cards { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .mode-cards { grid-template-columns: repeat(2, 1fr); } }
 .mode-card { font-family: inherit; color: #fff; text-align: center; background: rgba(0,0,0,.6); border: 2px solid #000; box-shadow: inset 0 0 0 2px #5d5d5d; padding: 12px 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; }
 .mode-card img { width: 40px; height: 40px; image-rendering: pixelated; }
 .mode-card .mn { font-size: .8rem; letter-spacing: .2em; color: #bbb; text-transform: uppercase; }
@@ -291,7 +293,7 @@ table.pk-t .pk-en { font-size: .78em; color: #bbb; }
     <div class="logo" id="logo">LE LOUVRE</div>
     <div class="splash" id="splashTxt">Oh là là!</div>
   </div>
-  <div class="logo-sub">LES MINI-JEUX · FOUR FRENCH ESCAPE GAMES</div>
+  <div class="logo-sub">LES MINI-JEUX · FIVE FRENCH ESCAPE GAMES</div>
   <div class="flagbar"><span></span><span></span><span></span></div>
   <div class="mode-cards" id="modeCards"></div>
   <div class="panel">
@@ -308,6 +310,7 @@ table.pk-t .pk-en { font-size: .78em; color: #bbb; }
     <div class="ticks"><label class="tick"><input type="checkbox" id="helpToggle"><span class="box"></span><span>Help button (vocab and grammar)<span class="ch">untick for assessment mode</span></span></label></div>
   </div>
   <div class="start-row" id="parcLinks" hidden><a class="mc-btn" href="modaux/lecon-1.html">Leçon 1 · pouvoir, vouloir</a><a class="mc-btn" href="modaux/lecon-2.html">Leçon 2 · devoir, savoir, aimer…</a><a class="mc-btn" href="modaux/Fiche-modaux-lecon-1.pdf" target="_blank">Fiche 1 (PDF)</a><a class="mc-btn" href="modaux/Fiche-modaux-lecon-2.pdf" target="_blank">Fiche 2 (PDF)</a></div>
+  <div class="start-row" id="villeLinks" hidden><a class="mc-btn" href="ville/lecon-1.html">Leçon 1 · les endroits, il y a</a><a class="mc-btn" href="ville/lecon-2.html">Leçon 2 · où vas-tu ? on peut…</a><a class="mc-btn" href="ville/Fiche-ville-lecon-1.pdf" target="_blank">Fiche 1 (PDF)</a><a class="mc-btn" href="ville/Fiche-ville-lecon-2.pdf" target="_blank">Fiche 2 (PDF)</a></div>
   <div class="start-row"><button class="mc-btn big" id="startBtn">Start ▶</button><button class="mc-btn big" id="wbBtn">⚡ Quick practice: Word Blaster</button></div>
   <div class="controls-line">
     <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · mouse: look · <kbd>Space</kbd> jump · <kbd>Shift</kbd> run · <kbd>E</kbd> or click: use · <kbd>Esc</kbd> pause<br>
@@ -670,6 +673,40 @@ paint('gondY', (x, y) => (y >= 4 && y <= 8 && x > 1 && x < 14 && x % 4 !== 1) ? 
 paint('turnstile', (x, y) => (x === 1 || x === 14) ? nz([120, 124, 130], 6) : (y === 4 || y === 9) ? nz([200, 204, 210], 6) : (y === 5 || y === 10) ? nz([90, 94, 100], 6) : CLEAR);
 paint('faceBear', (x, y) => { if ((x === 4 || x === 11) && y === 6) return [20, 14, 10]; if (Math.hypot(x - 7.5, y - 11) < 3) return (y === 10 && x >= 7 && x <= 8) ? [30, 20, 14] : (y === 12 && x >= 6 && x <= 9) ? [120, 40, 40] : nz([226, 190, 150], 8); return nz([150, 98, 54], 10); });
 paint('faceGhost', (x, y) => { if (y >= 5 && y <= 7 && (x === 4 || x === 5 || x === 10 || x === 11)) return [20, 20, 30]; if (Math.hypot(x - 7.5, y - 11.5) < 1.6) return [20, 20, 30]; return nz([246, 246, 252], 4); });
+const VL_DATA = {"P":[{"fr":"gare","art":"la","en":"the station","pic":"gare","go":"prendre un train","goEn":"catch a train","src":"Linguascope","g":"f"},{"fr":"cinéma","art":"le","en":"the cinema","pic":"cinema","go":"regarder un film","goEn":"watch a film","src":"Linguascope","g":"m"},{"fr":"piscine","art":"la","en":"the swimming pool","pic":"piscine","go":"nager","goEn":"swim","src":"Linguascope","g":"f"},{"fr":"supermarché","art":"le","en":"the supermarket","pic":"supermarche","go":"faire les courses","goEn":"do the shopping","src":"Linguascope","g":"m"},{"fr":"banque","art":"la","en":"the bank","pic":"banque","go":"échanger de l’argent","goEn":"change money","src":"Linguascope","g":"f"},{"fr":"poste","art":"la","en":"the post office","pic":"poste","go":"acheter des timbres","goEn":"buy stamps","src":"Linguascope","g":"f"},{"fr":"collège","art":"le","en":"the secondary school","pic":"college","go":"apprendre","goEn":"learn","src":"Linguascope","g":"m"},{"fr":"château","art":"le","en":"the castle","pic":"chateau","go":"visiter les tours","goEn":"visit the towers","src":"Linguascope","g":"m"},{"fr":"stade","art":"le","en":"the stadium","pic":"stade","go":"voir un match de foot","goEn":"see a football match","src":"Linguascope","g":"m"},{"fr":"musée","art":"le","en":"the museum","pic":"musee","go":"voir des tableaux","goEn":"see some paintings","src":"Linguascope","g":"m"},{"fr":"boulangerie","art":"la","en":"the baker’s","pic":"boulangerie","go":"acheter du pain","goEn":"buy bread","src":"Linguascope","g":"f"},{"fr":"boucherie","art":"la","en":"the butcher’s","pic":"boucherie","go":"acheter de la viande","goEn":"buy meat","src":"Linguascope","g":"f"},{"fr":"restaurant","art":"le","en":"the restaurant","pic":"restaurant","go":"manger avec des amis","goEn":"eat with friends","src":"Linguascope","g":"m"},{"fr":"pharmacie","art":"la","en":"the chemist’s","pic":"pharmacie","go":"acheter des médicaments","goEn":"buy medicine","src":"Linguascope","g":"f"},{"fr":"librairie","art":"la","en":"the bookshop","pic":"librairie","go":"acheter des livres","goEn":"buy books","src":"Linguascope","g":"f"},{"fr":"épicerie","art":"l’","en":"the grocer’s","pic":"epicerie","go":"acheter des fruits","goEn":"buy fruit","src":"Linguascope","g":"f"},{"fr":"église","art":"l’","en":"the church","pic":"eglise","go":"écouter un concert","goEn":"listen to a concert","src":"Dynamo","g":"f"},{"fr":"marché","art":"le","en":"the market","pic":"marche","go":"acheter des légumes","goEn":"buy vegetables","src":"Dynamo","g":"m"},{"fr":"parc","art":"le","en":"the park","pic":"parc","go":"jouer au foot","goEn":"play football","src":"Dynamo","g":"m"},{"fr":"patinoire","art":"la","en":"the ice rink","pic":"patinoire","go":"faire du patin à glace","goEn":"go ice skating","src":"Dynamo","g":"f"},{"fr":"centre commercial","art":"le","en":"the shopping centre","pic":"centrecommercial","go":"faire du shopping","goEn":"go shopping","src":"Dynamo","g":"m"},{"fr":"centre de loisirs","art":"le","en":"the leisure centre","pic":"centreloisirs","go":"faire du sport","goEn":"do sport","src":"Dynamo","g":"m"},{"fr":"café","art":"le","en":"the café","pic":"cafe","go":"boire un chocolat chaud","goEn":"drink a hot chocolate","src":"Dynamo","g":"m"},{"fr":"magasins","art":"les","en":"the shops","pic":"magasins","go":"acheter des vêtements","goEn":"buy clothes","src":"Dynamo","g":"pl"}],"SP":{"gare":["..........",".kkkkkkkk.",".krrrrrrk.",".kswssswk.",".krrrrrrk.",".kyrrrryk.",".kkkkkkkk.","..k....k..","xxxxxxxxxx",".x..x..x.."],"cinema":["..........","kwkwkwkwkw","wkwkwkwkwk","..........","kkkkkkkkkk","kwwwwwwwwk","kwkkwkkkwk","kwwwwwwwwk","kkkkkkkkkk",".........."],"piscine":["..........","....yy....","...yyyy...","....yy....",".s..ss..s.",".cccccccc.","cllcllcllc","cccccccccc","llllllllll","llllllllll"],"supermarche":["..........","k.........",".kxxxxxxxx",".kx.x.x.xx",".kxxxxxxxx","..kx.x.x.x","..kxxxxxxx","..k.......","..kkkkkkkk","...k....k."],"banque":["..........","gggggggggg","gwwwwwwwwg","gww.yyy.wg","gwwyy...wg","gwyyyy..wg","gwwyy...wg","gww.yyy.wg","gwwwwwwwwg","gggggggggg"],"poste":["..........","..........","yyyyyyyyyy","ykyyyyyyky","yykyyyykyy","yyykyykyyy","yyyykkyyyy","yyyyyyyyyy","yyyyyyyyyy",".........."],"college":["....r.....","....rr....","....k.....","...xxx....","..xxxxxx..",".xxxxxxxx.","xxlxlxxlxx","xxlxlxxlxx","xxxxbbxxxx","xxxxbbxxxx"],"chateau":["x.x....x.x","xxx....xxx","xxx.xx.xxx","xxxxxxxxxx","xxkxxxxkxx","xxxxxxxxxx","xxxxkkxxxx","xxxkkkkxxx","xxxkkkkxxx","gggggggggg"],"stade":["..........","...kkkk...","..kwwwwk..",".kwkkwwwk.",".kwkkwkwk.",".kwwwkkwk.",".kwkwwwwk.","..kwwwwk..","...kkkk...",".........."],"musee":["....xx....","..xxxxxx..",".xxxxxxxx.","xxxxxxxxxx","..........",".x.x..x.x.",".x.x..x.x.",".x.x..x.x.",".x.x..x.x.","xxxxxxxxxx"],"boulangerie":["..........",".......ooo","......oboo",".....oooo.","....oboo..","...oooo...","..oboo....",".oooo.....",".ooo......",".........."],"boucherie":["..........","....rrrr..","...rrrrrr.","..rrrwrrrr","..rrrrrrrr","...rrrrrr.","....rrrr..",".....ww...","......ww..",".......ww."],"restaurant":["..........","x.x.....x.","x.x.www.x.","xxx.wwwwx.",".x.wwwwwx.",".x.wwwwwx.",".x..wwwwx.",".x...www..",".x.......x",".........."],"pharmacie":["..........","...gggg...","...gggg...","gggggggggg","gggggggggg","gggggggggg","gggggggggg","...gggg...","...gggg...",".........."],"librairie":["..........",".rrrrrrr..",".rwwwwwrk.",".rwkkkwrk.",".rwwwwwrk.",".rwkkkwrk.",".rwwwwwrk.",".rrrrrrrk.","..kkkkkkk.",".........."],"epicerie":[".....g....","....g.....","..rrgrr...",".rrrrrrr..",".rrrrrrr.o",".rrrrrrroo","..rrrrr.oo",".......oo.","......oo..",".........."],"eglise":["....y.....","...yyy....","....y.....","...xxx....","...xxx....","..xxxxx...",".xxxxxxx..",".xxlxlxx..",".xxxbbxx..",".xxxbbxx.."],"marche":["rwrwrwrwrw","rwrwrwrwrw",".b......b.",".b......b.",".b......b.",".bgg.rr.b.",".bgg.rroo.","bbbbbbbbbb",".b......b.",".b......b."],"parc":["...ggg....","..ggggg...",".ggggggg..",".gggeggg..","..ggggg...","....b.....","....b.....","....b.....","gggggggggg","gggggggggg"],"patinoire":["..........","..kk......","..kk......","..kkk.....","..kkkkkk..","..kkkkkkk.","...x..x...",".xxxxxxxx.","ssssssssss","cccccccccc"],"centrecommercial":["..........","...k..k...","..k....k..",".pppppppp.",".pppppppp.",".ppwwpppp.",".ppwwpppp.",".pppppppp.",".pppppppp.",".........."],"centreloisirs":["..........","..........",".k......k.","kkk....kkk","kkkxxxxkkk","kkkxxxxkkk","kkk....kkk",".k......k.","..........",".........."],"cafe":["..x.x.....","...x.x....","..x.x.....",".wwwwwww..",".wbbbbbwww",".wbbbbbw.w",".wwwwwwwww","..wwwww...","xxxxxxxxxx",".........."],"magasins":["lwlwlwlwlw","lwlwlwlwlw",".xxxxxxxx.",".xsssxssx.",".xsssxssx.",".xsssxssx.",".xxxxxxxx.",".xsssxbbx.",".xsssxbbx.","xxxxxxxxxx"],"star":["....y.....","....y.....","...yyy....","yyyyyyyyy.",".yyyyyyy..","..yyyyy...","..yy.yy...",".yy...yy..",".y.....y..",".........."],"bus":["..........","yyyyyyyyy.","ysswsswsy.","ysswsswsyy","yyyyyyyyyy","yyyyyyyyyy","ykkyyyykky",".kk....kk.","..........",".........."],"oui":["..........","........g.",".......gg.","......gg..",".g...gg...",".gg.gg....","..ggg.....","...g......","..........",".........."],"non":["..........",".r......r.","..r....r..","...r..r...","....rr....","....rr....","...r..r...","..r....r..",".r......r.",".........."]},"PAL":{"k":"#1b1b1b","w":"#ffffff","r":"#d33a2c","g":"#3fa33a","y":"#f5c518","b":"#8b5a2b","o":"#e8a24a","l":"#2f6fd6","s":"#cfe3ff","x":"#9e9e9e","p":"#f28ab8","c":"#6ad0f0","n":"#5b3a1a","v":"#8b5bd6","d":"#555a60","e":"#2a7a3a","m":"#9c2a3a"}};  // generated from ville/data.js by the splice script
+// ── Dans ma ville ──
+const V_hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const V_plaster = c => () => rnd() < 0.06 ? nz(c.map(v => v - 22), 6) : nz(c, 9);
+paint('vPlasterY', V_plaster([238, 214, 150])); paint('vPlasterP', V_plaster([232, 180, 170])); paint('vPlasterB', V_plaster([178, 202, 226]));
+paint('vPlasterW', V_plaster([240, 234, 220])); paint('vPlasterG', V_plaster([196, 214, 168]));
+paint('vStone', (x, y) => ((y % 5 === 4) || ((x + (Math.floor(y / 5) % 2) * 4) % 8 === 0)) ? nz([120, 112, 100], 8) : nz([186, 176, 156], 14));
+paint('vCobble', (x, y) => ((x % 4 === 0) || (y % 4 === 0)) ? nz([90, 86, 80], 6) : nz([150, 144, 134], 20));
+paint('vSlate', (x, y) => (y % 4 === 3) ? nz([40, 46, 58], 4) : nz([78, 88, 108], 10));
+paint('vTile', (x, y) => (y % 4 === 3 || (x + (Math.floor(y / 4) % 2) * 2) % 4 === 0) ? nz([130, 60, 40], 8) : nz([186, 92, 62], 12));
+paint('vWin', (x, y) => {
+  if (x < 3 || x > 12) return (y > 1 && y < 14) ? (y % 3 === 0 ? nz([30, 70, 140], 6) : nz([60, 110, 190], 10)) : CLEAR;
+  if (y < 2 || y > 13) return CLEAR;
+  if (x === 3 || x === 12 || y === 2 || y === 13 || x === 7 || x === 8 || y === 7) return nz([240, 240, 236], 4);
+  return [150, 200, 232];
+});
+paint('vDoor', (x, y) => (x < 3 || x > 12) ? CLEAR : (y < 2) ? CLEAR : (x === 3 || x === 12 || y === 2) ? nz([60, 40, 24], 6) : (x === 10 && y === 9) ? [230, 200, 80] : nz([110, 70, 40], 12));
+paint('vBarrier', (x, y) => (x === 1 || x === 14) ? nz([90, 90, 96], 6) : (y >= 5 && y <= 8) ? (Math.floor(x / 3) % 2 ? [240, 240, 240] : [210, 40, 40]) : CLEAR);
+paint('vClock', (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); if (d > 7.4) return nz([186, 176, 156], 12); if (d > 6.2) return [40, 40, 40]; if ((x === 7 || x === 8) && y > 3 && y < 8) return [20, 20, 20]; if (y === 7 && x > 7 && x < 12) return [20, 20, 20]; return [246, 244, 236]; });
+// a shop front: a framed window with the place's picture from the lesson pages, and a sign band
+function vShop(k, band) {
+  const rows = VL_DATA.SP[k];
+  return (x, y) => {
+    if (y < 2) return nz(band, 8);
+    if (x === 0 || x === 15 || y === 2 || y === 13) return nz([60, 40, 24], 6);
+    if (y > 13) return nz([90, 70, 50], 8);
+    const sx = x - 3, sy = y - 3;
+    if (sx >= 0 && sx < 10 && sy >= 0 && sy < 10) { const ch = rows[sy][sx]; if (ch !== '.') return V_hex(VL_DATA.PAL[ch]); }
+    return [214, 232, 246];
+  };
+}
+const V_SHOPS = { boulangerie: [176, 106, 46], boucherie: [160, 30, 40], pharmacie: [40, 150, 70], poste: [240, 196, 30], banque: [30, 70, 140], cinema: [30, 30, 30], patinoire: [90, 170, 220], cafe: [120, 70, 40],
+  piscine: [40, 110, 200], stade: [40, 120, 50], eglise: [150, 140, 120], musee: [150, 140, 120], librairie: [130, 30, 50], gare: [180, 40, 40], supermarche: [220, 110, 30], marche: [200, 60, 50], restaurant: [100, 30, 40] };
+for (const k in V_SHOPS) paint('vShop_' + k, vShop(k, V_SHOPS[k]));
 actx.putImageData(atlasImg, 0, 0);
 
 // ════════════════════════════════════════════════════════════════
@@ -677,6 +714,8 @@ actx.putImageData(atlasImg, 0, 0);
 // ════════════════════════════════════════════════════════════════
 const ICON_SPEC = {
   key: [['r', 2, 7, 8, 2, '#e8c040'], ['c', 11, 8, 3.4, '#e8c040'], ['c', 11, 8, 1.4, '#7a5a10'], ['r', 3, 9, 2, 3, '#e8c040'], ['r', 6, 9, 2, 2, '#e8c040']],
+  maison: [['r', 2, 7, 12, 8, '#f0e6d0'], ['r', 1, 5, 14, 2, '#b5523b'], ['r', 3, 3, 10, 2, '#b5523b'], ['r', 5, 1, 6, 2, '#b5523b'], ['r', 7, 10, 3, 5, '#6b4a2a'], ['r', 3, 9, 3, 3, '#8fc3ea'], ['r', 11, 9, 2, 3, '#8fc3ea'], ['r', 0, 15, 16, 1, '#555']],
+  tampon: [['r', 6, 1, 4, 3, '#6b4a2a'], ['r', 7, 4, 2, 4, '#8a6a4a'], ['r', 3, 8, 10, 3, '#3a3a3a'], ['r', 2, 11, 12, 2, '#c0392b'], ['r', 3, 14, 10, 1, '#e06050']],
   jeton: [['c', 8, 8, 6.5, '#b8860b'], ['c', 8, 8, 5.4, '#f5c518'], ['r', 7, 4, 2, 8, '#b8860b'], ['r', 5, 6, 6, 1, '#b8860b']],
   roue: [['e', 8, 7, 6, 6, '#e8e8f0'], ['r', 7.5, 1, 1, 12, '#c0c0c8'], ['r', 2, 6.5, 12, 1, '#c0c0c8'], ['r', 1, 6, 2, 2, '#d33a2c'], ['r', 13, 6, 2, 2, '#2f6fd6'], ['r', 7, 0, 2, 2, '#f5c518'], ['r', 7, 12, 2, 2, '#3fa33a'], ['r', 4, 13, 1, 3, '#888'], ['r', 11, 13, 1, 3, '#888']],
   ticket: [['r', 1, 4, 14, 8, '#f4e8c8'], ['r', 1, 4, 3, 8, '#c8323a'], ['r', 6, 6, 7, 1, '#555'], ['r', 6, 9, 5, 1, '#555'], ['c', 1, 8, 1.2, '#00000000']],
@@ -785,6 +824,17 @@ defB('RAILT', ['railT', 'support', 'railT'], ALPHA); defB('SUPPORT', 'support', 
 defB('PLANPARC', ['counterTop', 'planParc', 'counter'], { lock: 'planparc' }); defB('PLANPARCD', ['counterTop', 'planParc', 'counter']);
 defB('WHEEL', 'wheel'); defB('GONDR', ['wheel', 'gondR', 'wheel']); defB('GONDB', ['wheel', 'gondB', 'wheel']); defB('GONDY', ['wheel', 'gondY', 'wheel']);
 defB('TURNSTILE', 'turnstile', Object.assign({ gate: true }, ALPHA));
+// Dans ma ville
+defB('VPY', 'vPlasterY'); defB('VPP', 'vPlasterP'); defB('VPB', 'vPlasterB'); defB('VPW', 'vPlasterW'); defB('VPG', 'vPlasterG');
+defB('VSTONE', 'vStone'); defB('VCOBBLE', 'vCobble'); defB('VSLATE', 'vSlate'); defB('VTILE', 'vTile');
+defB('VWIN', 'vWin', ALPHA); defB('VDOOR', 'vDoor', ALPHA); defB('VCLOCK', ['vStone', 'vClock', 'vStone']);
+defB('VBARRIER', 'vBarrier', Object.assign({ gate: true }, ALPHA));
+const V_LOCKB = {}, V_DECOB = {};
+for (const k of ['boulangerie', 'boucherie', 'pharmacie', 'poste', 'banque', 'cinema', 'patinoire', 'cafe', 'piscine', 'stade', 'eglise', 'musee', 'librairie', 'gare', 'supermarche', 'marche', 'restaurant']) {
+  const name = 'VSHOP_' + k.toUpperCase();
+  defB(name, ['vSlate', 'vShop_' + k, 'vSlate'], { lock: 'v_' + k }); V_LOCKB[k] = B[name];
+  defB(name + 'D', ['vSlate', 'vShop_' + k, 'vSlate']); V_DECOB[k] = B[name + 'D'];
+}
 // Decorations that look like locks but are not
 defB('VITRINED', ['glass', 'vitrine', 'plinth'], ALPHA); defB('SARCOD', ['sandstone', 'sarco', 'sandstone']); defB('CARTELD', ['plinth', 'cartel', 'plinth']);
 defB('TRAYD', ['tray', 'wood', 'wood']); defB('TRAYT', ['tray', 'wood', 'wood'], { lock: 'tray' }); defB('LOCKERD', ['steel', 'locker', 'steel']);
@@ -794,7 +844,10 @@ const LOCK_NAME = {
   telescope: 'la longue-vue (the telescope)', borne: 'la borne (the ticket machine)', plan: 'le plan de Paris (the map of Paris)', letterbox: 'la boîte aux lettres (the letter box)', kiosk: 'le kiosque à souvenirs (the souvenir stall)',
   guichet: 'le guichet (the ticket booth)', glacier: 'le chariot du glacier (the ice-cream cart)', barbe: 'la machine à barbe à papa (the candyfloss machine)', limonade: 'le stand de limonade (the lemonade stand)',
   stand: 'le stand des nounours (the teddy-bear stall)', cheval: 'le cheval de bois (the carousel horse)', auto: 'l’auto tamponneuse (the bumper car)', pupitre: 'le pupitre de commande (the control panel)',
-  photomaton: 'le photomaton (the photo booth)', tombe: 'la tombe (the gravestone)', wagon: 'le wagon (the rollercoaster car)', planparc: 'le plan du parc (the park map)',
+  photomaton: 'le photomaton (the photo booth)',
+  v_boulangerie: 'la boulangerie (the baker’s)', v_boucherie: 'la boucherie (the butcher’s)', v_pharmacie: 'la pharmacie (the chemist’s)', v_poste: 'la poste (the post office)', v_banque: 'la banque (the bank)',
+  v_cinema: 'le cinéma (the cinema)', v_patinoire: 'la patinoire (the ice rink)', v_cafe: 'le café (the café)', v_piscine: 'la piscine (the swimming pool)', v_stade: 'le stade (the stadium)',
+  v_eglise: 'l’église (the church)', v_musee: 'le musée (the museum)', v_librairie: 'la librairie (the bookshop)', v_gare: 'la gare (the station)', v_supermarche: 'le supermarché (the supermarket)', tombe: 'la tombe (the gravestone)', wagon: 'le wagon (the rollercoaster car)', planparc: 'le plan du parc (the park map)',
 };
 
 // ════════════════════════════════════════════════════════════════
@@ -2208,7 +2261,270 @@ const PARC = {
   },
   landmarks: [[19, G + 2, 48, 'L’entrée'], [46, G + 7, 48, 'Le carrousel'], [57, G + 1, 56, 'Les autos tamponneuses'], [76, G + 11, 38, 'La maison hantée'], [66, G + 9, 70, 'Les montagnes russes'], [50, G + 15, 14, 'Le cirque']],
 };
-const MODES = [LOUVRE, ECOLE, EIFFEL, PARC];
+// ════════════════════════════════════════════════════════════════
+// MODE 5 · DANS MA VILLE — places in town, il y a / il n'y a pas de,
+// au / à la / à l' / aux with aller, on peut + infinitive, invitations.
+// The words come from VL_DATA (ville/data.js): the Linguascope "En ville"
+// and "Les magasins" sheets and Dynamo 1 Module 5.
+// ════════════════════════════════════════════════════════════════
+const VL_P = VL_DATA.P;
+const VL_spr = k => { const rows = VL_DATA.SP[k], n = rows.length; let r = ''; rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${VL_DATA.PAL[ch]}"/>`; })); return `<svg class="p8" viewBox="0 0 ${n} ${n}" aria-hidden="true">${r}</svg>`; };
+const VL_the = p => p.art === 'l’' ? 'l’' + p.fr : `${p.art} ${p.fr}`;
+const VL_a = p => p.g === 'pl' ? 'des ' + p.fr : (p.g === 'f' ? 'une ' : 'un ') + p.fr;
+const VL_de = p => (vowel(p.fr) ? 'd’' : 'de ') + p.fr;
+const VL_to = p => p.art === 'le' ? 'au ' + p.fr : p.art === 'les' ? 'aux ' + p.fr : p.art === 'l’' ? 'à l’' + p.fr : 'à la ' + p.fr;
+const VL_toW = p => VL_to(p).slice(0, VL_to(p).length - p.fr.length).trim();
+const VL_gen = p => p.g === 'pl' ? 'plural' : p.g === 'f' ? 'feminine' : 'masculine';
+const VL_aEn = p => p.g === 'pl' ? 'some shops' : (/^the [aeiou]/.test(p.en) ? 'an ' : 'a ') + p.en.replace(/^the /, '');
+const VL_there = p => p.g === 'pl' ? 'There are some shops' : `There is ${VL_aEn(p)}`;
+const VL_not = p => p.g === 'pl' ? 'There aren’t any shops' : `There isn’t ${VL_aEn(p)}`;
+const VL_ALLER = { je: 'vais', tu: 'vas', il: 'va', elle: 'va', on: 'va', nous: 'allons', vous: 'allez', ils: 'vont', elles: 'vont' };
+const VL_PEN = { je: 'I am', tu: 'You are', il: 'He is', elle: 'She is', on: 'We are', nous: 'We are', vous: 'You are', ils: 'They are', elles: 'They are' };
+const VL_pic = p => `<div class="q-pic pk-pic">${VL_spr(p.pic)}</div>`;
+const VL_gap = '<span class="gap">&nbsp;?&nbsp;</span>';
+const VL_others = (p, n) => shuffle(VL_P.filter(x => x !== p)).slice(0, n);
+
+const VL_GROUPS = [
+  { k: 'lieux', name: 'Places in town: le, la, l’, les', sub: 'la gare, le cinéma, l’église, les magasins' },
+  { k: 'ilya', name: 'Il y a … / il n’y a pas de …', sub: 'il y a une piscine · il n’y a pas de cinéma' },
+  { k: 'aller', name: 'Aller + au, à la, à l’, aux', sub: 'je vais au parc, nous allons à la piscine' },
+  { k: 'sortir', name: 'On peut … and tu veux sortir ?', sub: 'à la piscine, on peut nager · oui, je veux bien' },
+];
+let VL_pick = { lieux: true, ilya: true, aller: true, sortir: true };
+const VL_HELP = `<strong>le → au · la → à la · l’ → à l’ · les → aux</strong>
+<table><tr><th></th><th>masculine</th><th>feminine</th><th>vowel</th><th>plural</th></tr>
+<tr><td>the</td><td>le cinéma</td><td>la piscine</td><td>l’église</td><td>les magasins</td></tr>
+<tr><td>a</td><td>un cinéma</td><td>une piscine</td><td>une église</td><td>des magasins</td></tr>
+<tr><td>not a</td><td>pas de cinéma</td><td>pas de piscine</td><td>pas d’église</td><td>pas de magasins</td></tr>
+<tr><td>to the</td><td>au cinéma</td><td>à la piscine</td><td>à l’église</td><td>aux magasins</td></tr></table>
+<div class="note">aller: je vais · tu vas · il / elle / on va · nous allons · vous allez · ils / elles vont<br>On peut + infinitive: à la piscine, on peut nager. · Tu veux aller au parc ? Oui, je veux bien ! · Désolé(e), je ne peux pas.</div>`;
+
+function VL_q(g, type) {
+  const FUN = ['cinéma', 'piscine', 'stade', 'musée', 'parc', 'patinoire', 'centre commercial', 'centre de loisirs', 'café', 'magasins', 'château', 'restaurant', 'marché'];
+  const p = pick(type === 'reply' || type === 'mean' ? VL_P.filter(x => FUN.includes(x.fr)) : VL_P), q = { mode: 'ville', g, type, p, help: VL_HELP, topic: VL_GROUPS.find(x => x.k === g).name, revise: VL_the(p) };
+  const whyPlace = t => { const x = VL_P.find(x => [VL_the(x), VL_to(x), VL_a(x)].some(f => norm(f) === norm(t))); return x ? `That is ${x.en}.` : ''; };
+  if (type === 'what') {
+    q.prompt = 'Qu’est-ce que c’est? What is this place?'; q.answer = VL_the(p); q.en = p.en;
+    q.body = VL_pic(p); q.opts = mcq(q.answer, VL_others(p, 3).map(VL_the)); q.why = whyPlace;
+  } else if (type === 'art') {
+    q.prompt = 'Le, la, l’ or les?'; q.answer = p.art; q.en = p.en; q.revise = VL_the(p);
+    q.body = VL_pic(p) + `<div class="q-fr">${VL_gap} ${esc(p.fr)}</div><div class="q-en">${esc(p.en)}</div>`;
+    q.opts = mcq(p.art, ['le', 'la', 'l’', 'les'].filter(x => x !== p.art));
+    q.why = t => t === 'l’' ? `l’ only goes before a vowel, and ${p.fr} starts with “${p.fr[0]}”.` : vowel(p.fr) ? `${p.fr} starts with a vowel: l’${p.fr}.` : `${p.fr} is ${VL_gen(p)}: ${VL_the(p)}.`;
+  } else if (type === 'fr') {
+    q.prompt = 'How do you say this in French?'; q.answer = VL_the(p); q.en = p.en;
+    q.body = `<div class="q-fr">${esc(cap(p.en))}</div>`; q.opts = mcq(q.answer, VL_others(p, 3).map(VL_the)); q.why = whyPlace;
+  } else if (type === 'type') {
+    q.prompt = 'Type the place, with le, la, l’ or les.'; q.answer = VL_the(p); q.en = p.en;
+    q.body = VL_pic(p) + `<div class="q-en">${esc(p.en)}</div>`; q.accept = [q.answer, q.answer.replace('’', "'")]; q.placeholder = 'la …'; q.wb = 'in French, with le, la, l’ or les';
+    q.why = t => norm(t).endsWith(norm(p.fr)) ? `Check the article: ${VL_the(p)}.` : '';
+  } else if (type === 'una') {
+    q.prompt = 'Un, une or des?'; q.answer = VL_a(p).split(' ')[0]; q.en = `${VL_there(p)}.`; q.revise = `il y a ${VL_a(p)}`;
+    q.body = VL_pic(p) + `<div class="q-fr">Dans ma ville, il y a ${VL_gap} ${esc(p.fr)}.</div><div class="q-en">In my town, ${esc(VL_there(p).toLowerCase())}.</div>`;
+    q.opts = mcq(q.answer, ['un', 'une', 'des', 'de'].filter(x => x !== q.answer));
+    q.why = t => t === 'de' ? 'de only comes after il n’y a pas.' : `${p.fr} is ${VL_gen(p)}: ${VL_a(p)}.`;
+  } else if (type === 'de') {
+    q.prompt = 'Il n’y a pas …'; q.answer = VL_de(p).replace(p.fr, '').trim(); q.en = `${VL_not(p)}.`; q.revise = `il n’y a pas ${VL_de(p)}`;
+    q.body = VL_pic(p) + `<div class="q-fr">Dans ma ville, il n’y a pas ${VL_gap} ${esc(p.fr)}.</div><div class="q-en">In my town, ${esc(VL_not(p).toLowerCase())}.</div>`;
+    q.opts = mcq(q.answer, [...new Set(['de', 'd’', VL_a(p).split(' ')[0], 'le'])].filter(x => x !== q.answer));
+    q.why = t => (t === 'de' || t === 'd’') ? (vowel(p.fr) ? 'Before a vowel, de shortens to d’.' : 'd’ only goes before a vowel.') : 'After il n’y a pas, un, une and des all become de.';
+  } else if (type === 'right') {
+    q.prompt = 'Which sentence is right?'; q.answer = `Il n’y a pas ${VL_de(p)}.`; q.en = `${VL_not(p)}.`; q.revise = q.answer;
+    q.body = VL_pic(p) + `<div class="q-en">${esc(VL_not(p))}.</div>`;
+    q.opts = mcq(q.answer, [`Il n’y a pas ${VL_a(p)}.`, `Il y a pas ${VL_de(p)}.`, `Il n’y a ${VL_de(p)} pas.`]);
+    q.why = t => /pas (un|une|des) /.test(t) ? 'After il n’y a pas, un / une / des become de.' : /^Il y a pas/.test(t) ? 'You need both parts: il n’y a pas.' : 'pas goes straight after il n’y a.';
+  } else if (type === 'negT') {
+    q.prompt = 'Make it negative. Type the whole sentence.'; q.answer = `Il n’y a pas ${VL_de(p)}.`; q.en = `${VL_not(p)}.`; q.revise = q.answer;
+    q.body = VL_pic(p) + `<div class="q-fr">Il y a ${esc(VL_a(p))}.</div><div class="q-en">${esc(VL_there(p))}. → ${esc(VL_not(p))}.</div>`;
+    q.accept = [q.answer, q.answer.replace(/’/g, "'")]; q.placeholder = 'Il n’y a pas …'; q.wb = 'in French, with il n’y a pas';
+    q.why = t => /pas (un|une|des) /.test(norm(t)) ? 'After il n’y a pas, un / une / des become de.' : '';
+  } else if (type === 'to' || type === 'toT') {
+    const who = pick(['je', 'tu', 'on', 'nous', 'elle']), f = VL_ALLER[who];
+    q.prompt = type === 'toT' ? 'Type au, à la, à l’ or aux.' : 'Au, à la, à l’ or aux?'; q.answer = VL_toW(p); q.en = `${VL_PEN[who]} going to ${p.en}.`; q.revise = `${who} ${f} ${VL_to(p)}`;
+    q.body = VL_pic(p) + `<div class="q-fr">${cap(who)} ${f} ${VL_gap} ${esc(p.fr)}.</div><div class="q-en">${esc(q.en)}</div>`;
+    if (type === 'to') q.opts = mcq(q.answer, ['au', 'à la', 'à l’', 'aux', 'à le'].filter(x => x !== q.answer));
+    else { q.accept = [q.answer, q.answer.replace('’', "'"), VL_to(p)]; q.placeholder = 'au, à la, à l’ or aux'; }
+    q.why = t => /à le\b/.test(t) ? 'à + le joins up to make au.' : /à les\b/.test(t) ? 'à + les joins up to make aux.' : vowel(p.fr) ? `${p.fr} starts with a vowel: à l’.` : `${p.fr} is ${VL_gen(p)}: ${VL_to(p)}.`;
+  } else if (type === 'aller') {
+    const who = pick(Object.keys(VL_ALLER)), f = VL_ALLER[who];
+    q.prompt = 'Which part of aller?'; q.answer = f; q.en = `${VL_PEN[who]} going to ${p.en}.`; q.revise = `${who} ${f}`; q.topic = 'aller (to go)';
+    q.body = VL_pic(p) + `<div class="q-fr">${cap(who)} ${VL_gap} ${esc(VL_to(p))}.</div><div class="q-en">${esc(q.en)}</div>`;
+    q.opts = mcq(f, shuffle(['vais', 'vas', 'va', 'allons', 'allez', 'vont'].filter(x => x !== f)));
+    q.why = t => `${t} goes with ${Object.keys(VL_ALLER).filter(x => VL_ALLER[x] === t).join(' / ')}.`;
+  } else if (type === 'goT') {
+    q.prompt = 'Write in French.'; q.answer = `Je vais ${VL_to(p)}.`; q.en = `I am going to ${p.en}.`; q.revise = q.answer;
+    q.body = VL_pic(p) + `<div class="q-fr">${esc(q.en)}</div>`; q.accept = [q.answer, q.answer.replace('’', "'")]; q.placeholder = 'Je vais …'; q.wb = 'in French';
+    q.why = t => /à le|à les/.test(norm(t).replace(/a /g, 'à ')) ? 'à + le = au, à + les = aux.' : `Je vais, then ${VL_toW(p)}.`;
+  } else if (type === 'pour') {
+    q.prompt = 'Where do you go?'; q.answer = VL_to(p); q.en = `To ${p.goEn}, I go to ${p.en}.`; q.revise = `Pour ${p.go}, je vais ${VL_to(p)}`; q.topic = 'On y va pour …';
+    q.body = `<div class="q-fr">Pour ${esc(p.go)}, je vais …</div><div class="q-en">To ${esc(p.goEn)}, I go …</div>`;
+    q.opts = mcq(q.answer, VL_others(p, 3).map(VL_to)); q.why = whyPlace;
+  } else if (type === 'peut') {
+    q.prompt = 'What can you do there?'; q.answer = p.go; q.en = `At ${p.en}, you can ${p.goEn}.`; q.revise = `${VL_to(p)}, on peut ${p.go}`; q.topic = 'on peut + infinitive';
+    q.body = VL_pic(p) + `<div class="q-fr">${esc(cap(VL_to(p)))}, on peut …</div><div class="q-en">At ${esc(p.en)}, you can …</div>`;
+    q.opts = mcq(p.go, VL_others(p, 3).map(x => x.go)); q.why = t => { const x = VL_P.find(x => x.go === t); return x ? `You ${x.goEn} at ${x.en}.` : ''; };
+  } else if (type === 'reply') {
+    const yes = Math.random() < 0.5, w = pick([['samedi', 'on Saturday'], ['ce soir', 'this evening'], ['ce weekend', 'this weekend']]);
+    q.prompt = yes ? 'Say yes.' : 'Say no politely.'; q.answer = yes ? 'Oui, je veux bien.' : 'Désolé(e), je ne peux pas.'; q.en = yes ? 'Yes, I’d like to.' : 'Sorry, I can’t.'; q.topic = 'Tu veux sortir ?'; q.revise = q.answer;
+    q.body = VL_pic(p) + `<div class="q-fr">Tu veux aller ${esc(VL_to(p))} ${w[0]} ?</div><div class="q-en">Do you want to go to ${esc(p.en)} ${w[1]}?</div>`;
+    q.opts = mcq(q.answer, yes ? ['Désolé(e), je ne peux pas.', 'Non, merci.', 'Oui, je veut bien.'] : ['Oui, je veux bien.', 'Pourquoi pas ?', 'Désolé(e), je ne peut pas.']);
+    q.why = t => /veut|peut pas/.test(t) ? 'With je: je veux, je peux.' : yes ? 'That says no!' : 'That says yes!';
+  } else if (type === 'mean') {
+    const ph = pick([['Tu veux aller ' + VL_to(p) + ' ?', `Do you want to go to ${p.en}?`, [`Can you go to ${p.en}?`, `Are you going to ${p.en}?`, `Do you have to go to ${p.en}?`]],
+      ['Rendez-vous à quelle heure ?', 'What time shall we meet?', ['Where shall we meet?', 'Do you want to meet?', 'What time is it?']],
+      ['Rendez-vous devant ' + VL_the(p) + '.', `Let’s meet outside ${p.en}.`, [`Let’s meet inside ${p.en}.`, `Let’s go to ${p.en}.`, `Let’s meet behind ${p.en}.`]],
+      ['Tu rigoles !', 'You’re joking!', ['Good idea!', 'Why not?', 'You’re late!']]]);
+    q.prompt = 'What does this mean?'; q.answer = ph[1]; q.en = ph[1]; q.topic = 'Tu veux sortir ?'; q.revise = `${ph[0]} = ${ph[1]}`;
+    q.body = `<div class="q-fr">${esc(ph[0])}</div>`; q.opts = mcq(ph[1], ph[2]); q.why = () => '';
+  }
+  return q;
+}
+function VL_build(count, mc, typed) {
+  const groups = VL_GROUPS.filter(g => VL_pick[g.k]).map(g => g.k);
+  const MC = { lieux: ['what', 'art', 'fr'], ilya: ['una', 'de', 'right'], aller: ['to', 'aller', 'pour'], sortir: ['peut', 'reply', 'mean'] };
+  const TY = { lieux: ['type'], ilya: ['negT'], aller: ['toT', 'goT'], sortir: ['goT'] };
+  const kinds = [];
+  for (const g of groups) { if (mc) MC[g].forEach(t => kinds.push([g, t])); if (typed) TY[g].forEach(t => kinds.push([g, t])); }
+  if (!kinds.length) return [];
+  const qs = []; let cyc = [];
+  for (let guard = 0; qs.length < count && guard < 600; guard++) {
+    if (!cyc.length) cyc = shuffle(kinds);
+    const [g, t] = cyc.shift(), q = VL_q(g, t);
+    if (qs.some(x => x.answer === q.answer && x.type === q.type) || qs.some(x => x.p === q.p)) continue;
+    qs.push(q);
+  }
+  return qs;
+}
+
+// ════════════════ MODE 5 · DANS MA VILLE ════════════════
+const VILLE_GOLD = [0.98, 0.78, 0.55], VILLE_SKY = [0.58, 0.76, 0.96];
+const KEEP_X = 104, KEEP_Z = 48;
+// a row of houses against the north (side 1) or south (side -1) wall: [x0, x1, wall block, shop or null]
+function villeRow(r, side, list) {
+  let k = 0;
+  for (const [x0, x1, wallB, shop, h0] of list) {
+    const h = h0 || 6, zb = side > 0 ? Z0 + 1 : Z1 - 4, zf = side > 0 ? Z0 + 4 : Z1 - 4, out = zf + side;
+    fill(x0, G, zb, x1, G + h - 1, zb + 3, wallB);
+    for (let s = 0; s < 2; s++) fill(x0, G + h + s, zb + s, x1, G + h + s, zb + 3 - s, (x0 >> 2) % 2 ? B.VSLATE : B.VTILE);
+    for (let x = x0 + 1; x < x1; x += 2) for (let y = G + 2; y < G + h - 1; y += 2) setRaw(x, y, zf, B.VWIN);
+    const xm = (x0 + x1) >> 1;
+    if (shop) {
+      if (shop.k != null) addLock(r, shop.k, xm, G, zf, V_LOCKB[shop.id]); else setRaw(xm, G, zf, V_DECOB[shop.id]);
+      fill(xm - 1, G + 2, out, xm + 1, G + 2, out, shop.awn || B.AWNING);
+    } else setRaw(xm, G, zf, B.VDOOR);
+  }
+}
+const VILLE = {
+  key: 'ville', num: 5, title: 'Dans ma ville', grammar: 'places, il y a, au / à la / à l’ / aux, on peut, tu veux sortir ?', icon: 'maison',
+  logo: 'DANS MA VILLE', splash: ['Il y a un château!', 'Tu veux aller au cinéma?', 'Je vais à la boulangerie!', 'Il n’y a pas de piscine!'],
+  groups: VL_GROUPS, picks: () => VL_pick, setPicks: p => { VL_pick = p; }, buildQs: VL_build,
+  count: () => VL_GROUPS.filter(g => VL_pick[g.k]).length * 120,
+  loading: 'Catching the bus into town…', found: 'Stamps found', unit: 'quarters', labels: ['QUARTIER I', 'QUARTIER II', 'QUARTIER III'],
+  lastMsg: 'Fifteen stamps! The château is open. Go!',
+  doorMsg: r => `The barrier to ${VILLE.rooms[r + 1].name.toLowerCase()} is open.`,
+  start: { x: 7.5, z: 48.5, yaw: Math.PI / 2 },
+  rooms: [
+    { name: 'La place du marché', en: 'the market square', intro: 'The baker’s, the butcher’s, the chemist’s, the post office and the bank each hold a stamp.' },
+    { name: 'Le quartier des loisirs', en: 'the leisure quarter', intro: 'The cinema, the ice rink, the café, the swimming pool and the stadium.' },
+    { name: 'La vieille ville', en: 'the old town', intro: 'The church, the museum, the bookshop, the station and the supermarket.' },
+  ],
+  final: { name: 'Le château', en: 'the castle', intro: 'Walk up to the castle keep. From the top, you can see the whole town.' },
+  item: () => ['un tampon', 'a stamp', 'tampon'],
+  story: {
+    h: 'Bienvenue à Belleville!', when: 'BELLEVILLE · NORMANDIE · SAMEDI MATIN',
+    body: '<p>You are on a French exchange in <b>Belleville</b>, a little town in Normandy. Your exchange partner, <b>Lucas</b>, has set you a challenge: <b>le rallye de la ville</b>, a treasure hunt around his town.</p>' +
+      '<p>Every shop and building on the route has a <b>stamp</b> for your town passport. Each shopkeeper stamps it only when you answer a question about the town in French: the places, <b>il y a</b>, <b>au / à la / à l’ / aux</b>, and what <b>on peut</b> do there.</p>' +
+      '<p>Fifteen stamps open the <b>château</b>, and from the top of the castle keep you can see the whole town. Bon courage!</p>',
+    how: ['There are <b>three quarters</b>: la place du marché, le quartier des loisirs and la vieille ville. Each hides <b>5 stamps</b>.', '<b>✦ Golden sparkles</b> mark a shop window. Press <b>E</b> (on a tablet, tap <b>USE</b>) and answer the question.',
+      'Remember: <b>le → au</b>, <b>la → à la</b>, <b>l’ → à l’</b>, <b>les → aux</b>, and after <b>il n’y a pas</b> use <b>de</b>.', 'With 5 stamps, the barrier to the next quarter lifts. Then climb the château!'],
+    btn: 'Allons-y! ▶',
+  },
+  roomAt: rowRoomAt,
+  titleCam: t => [[56 + Math.sin(t) * 50, G + 26, 48 + Math.cos(t) * 50], [56, G + 4, 48]],
+  sky: r => r >= 2 ? VILLE_GOLD : VILLE_SKY, fog: () => [50, 160],
+  build() {
+    setWorldSize(112, 40, 96, 4); resetWorldState(); seed = 2024; world.fill(0);
+    fill(0, 0, 0, W - 1, G - 2, D - 1, B.TARMAC); fill(0, G - 1, 0, W - 1, G - 1, D - 1, B.GRASS);
+    for (let r = 0; r < 3; r++) {
+      rowRoom(r, { floor: B.VCOBBLE, wall: B.VSTONE, ceil: false, h: 6, gateBlock: B.VBARRIER, endWall: B.VSTONE });
+      fill(RX[r] + 1, G - 1, 46, RX[r + 1] - 1, G - 1, 50, B.ROAD);
+    }
+    rowRoom(3, { floor: B.GRASS, wall: B.VSTONE, ceil: false, h: 7, gate: false });
+    fill(RX[3], G - 1, 46, RX[4] - 1, G - 1, 50, B.VCOBBLE);
+    for (let x = RX[3]; x <= RX[4]; x += 2) { setRaw(x, G + 7, Z0, B.VSTONE); setRaw(x, G + 7, Z1, B.VSTONE); }
+    // outside: hills of trees and the roofs of more houses
+    for (let x = 4; x < 108; x += 9) { tree(x, 24 - (x % 4), 5); tree(x + 4, 72 + (x % 5), 5); }
+    for (let x = 6; x < 92; x += 8) for (const z of [27, 66]) { fill(x, G, z, x + 5, G + 4, z + 3, [B.VPW, B.VPY, B.VPP][(x >> 3) % 3]); fill(x, G + 5, z, x + 5, G + 5, z + 3, B.VTILE); fill(x, G + 6, z + 1, x + 5, G + 6, z + 2, B.VTILE); }
+    const S = (id, k, awn) => ({ id, k, awn });
+    // I · la place du marché
+    villeRow(0, 1, [[5, 11, B.VPY, S('boulangerie', 0, B.TENTR)], [12, 17, B.VPP, null], [18, 24, B.VPG, S('pharmacie', 1, B.TENTB)], [25, 33, B.VPB, S('banque', 2, B.AWNING)]]);
+    villeRow(0, -1, [[5, 12, B.VPW, S('boucherie', 3, B.TENTR)], [13, 19, B.VPB, null], [20, 27, B.VPY, S('poste', 4, B.TENTB)], [28, 33, B.VPP, S('restaurant', null)]]);
+    for (const x of [9, 15, 21]) { fill(x, G, 42, x + 2, G, 42, B.COUNTER2); fill(x, G + 1, 42, x, G + 1, 42, B.POLE); fill(x + 2, G + 1, 42, x + 2, G + 1, 42, B.POLE); fill(x, G + 2, 41, x + 2, G + 2, 43, x === 15 ? B.TENTB : B.TENTR); }
+    setRaw(15, G, 42, V_DECOB.marche);
+    fill(20, G, 52, 24, G, 56, B.PLINTH); fill(21, G, 53, 23, G, 55, B.AIR); fill(21, G - 1, 53, 23, G - 1, 55, B.SEINE); fill(22, G, 54, 22, G + 1, 54, B.PLINTH);
+    [[12, 54], [28, 41]].forEach(([x, z]) => setRaw(x, G, z, B.BENCH));
+    for (const x of [8, 26]) { setRaw(x, G, 44, B.POLE); setRaw(x, G + 1, 44, B.POLE); setRaw(x, G + 2, 44, B.LAMP); }
+    addNote(6, G, 52, B.PLINTH, { title: 'Bienvenue à Belleville!', fr: 'Dans ma ville, il y a un château, une gare et un marché. Par contre, il n’y a pas de plage.', en: 'In my town there is a castle, a station and a market. On the other hand, there isn’t a beach.', about: 'Most French towns have a market day once or twice a week, when stalls fill the main square from early morning until lunchtime.' });
+    // II · le quartier des loisirs
+    villeRow(1, 1, [[35, 43, B.VPW, S('cinema', 0, B.AWNING), 7], [44, 51, B.VPB, S('patinoire', 1, B.TENTB)], [52, 57, B.VPP, null], [58, 63, B.VPY, S('cafe', 2, B.TENTR)]]);
+    villeRow(1, -1, [[35, 44, B.VPB, S('piscine', 3, B.TENTB)], [45, 52, B.VPW, null], [53, 63, B.VPG, S('stade', 4, B.TENTR)]]);
+    fill(46, G - 1, 53, 52, G - 1, 56, B.SEINE); fill(45, G - 1, 52, 53, G - 1, 52, B.PLINTH); fill(45, G - 1, 57, 53, G - 1, 57, B.PLINTH);
+    for (const [x, z] of [[60, 41], [62, 43], [58, 43]]) { setRaw(x, G, z, B.COUNTER2); }
+    // III · la vieille ville
+    villeRow(2, 1, [[65, 72, B.VSTONE, S('eglise', 0, B.AWNING)], [73, 82, B.VPW, S('musee', 1, B.AWNING)], [83, 93, B.VPP, S('librairie', 2, B.TENTR)]]);
+    fill(67, G, 35, 70, G + 9, 38, B.VSTONE); setRaw(68, G + 7, 38, B.VWIN); setRaw(69, G + 7, 38, B.VWIN);
+    for (let y = G + 10; y < G + 16; y++) { const w = y < G + 12 ? 1 : 0; fill(68 - w, y, 36 - w, 69 + w, y, 37 + w, B.VSLATE); }
+    setRaw(68, G + 16, 36, B.FLAG);
+    villeRow(2, -1, [[65, 76, B.VSTONE, S('gare', 3, B.AWNING)], [77, 86, B.VPY, S('supermarche', 4, B.TENTB)], [87, 93, B.VPW, null]]);
+    setRaw(70, G + 4, Z1 - 5, B.VCLOCK);
+    // IV · le château
+    fill(KEEP_X - 3, G, KEEP_Z - 5, KEEP_X + 3, G + 13, KEEP_Z + 5, B.VSTONE);
+    for (let x = KEEP_X - 3; x <= KEEP_X + 3; x += 2) { setRaw(x, G + 14, KEEP_Z - 5, B.VSTONE); setRaw(x, G + 14, KEEP_Z + 5, B.VSTONE); }
+    for (let z = KEEP_Z - 5; z <= KEEP_Z + 5; z += 2) { setRaw(KEEP_X - 3, G + 14, z, B.VSTONE); setRaw(KEEP_X + 3, G + 14, z, B.VSTONE); }
+    for (const [dx, dz] of [[-3, -5], [-3, 5], [3, -5], [3, 5]]) { fill(KEEP_X + dx, G + 14, KEEP_Z + dz, KEEP_X + dx, G + 16, KEEP_Z + dz, B.VSTONE); setRaw(KEEP_X + dx, G + 17, KEEP_Z + dz, B.VSLATE); }
+    fill(KEEP_X, G + 14, KEEP_Z, KEEP_X, G + 17, KEEP_Z, B.POLE); setRaw(KEEP_X, G + 18, KEEP_Z, B.FLAG);
+    fill(KEEP_X - 3, G, KEEP_Z - 1, KEEP_X - 3, G + 2, KEEP_Z + 1, B.WOODD);
+    for (const y of [G + 5, G + 9]) for (const z of [KEEP_Z - 3, KEEP_Z + 3]) setRaw(KEEP_X - 3, y, z, B.VWIN);
+    [[97, 40], [97, 56], [108, 38], [108, 58]].forEach(([x, z]) => tree(x, z, 4));
+  },
+  spawn(add) {
+    add({ name: 'Lucas', x: 9.5, z: 45.5, h: 0, tunic: [0.2, 0.45, 0.85], hair: [0.35, 0.22, 0.12], cap: true,
+      say: [['Bienvenue à Belleville!', 'Welcome to Belleville!'], ['Dans ma ville, il y a un château!', 'In my town there is a castle!'], ['Tu dois trouver quinze tampons.', 'You have to find fifteen stamps.']] });
+    add({ name: 'Le boulanger', x: 8.5, z: 39.5, h: 0, tunic: [0.95, 0.95, 0.95], tile: TX.jacket, legs: [0.9, 0.9, 0.95], toque: true,
+      say: [['Tu veux une baguette?', 'Do you want a baguette?'], ['À la boulangerie, on peut acheter du pain.', 'At the baker’s, you can buy bread.']] });
+    add({ name: 'Madame Dupont', mode: 'loop', path: [[13.5, 52.5], [30.5, 52.5], [30.5, 55.5], [13.5, 55.5]], speed: 0.9, tunic: [0.6, 0.2, 0.5], hair: [0.75, 0.72, 0.7], longHair: true, face: TX.faceGlasses,
+      say: [['Je vais au marché. Et toi?', 'I am going to the market. And you?'], ['Il n’y a pas de plage à Belleville.', 'There isn’t a beach in Belleville.']] });
+    add({ name: 'Chloé', scale: 0.8, mode: 'loop', path: [[37.5, 42.5], [62.5, 42.5], [62.5, 44.5], [37.5, 44.5]], speed: 1.5, tunic: [0.9, 0.4, 0.6], hair: [0.12, 0.08, 0.06], longHair: true,
+      say: [['Tu veux aller à la patinoire?', 'Do you want to go to the ice rink?'], ['Oui, je veux bien!', 'Yes, I’d like to!'], ['Rendez-vous à deux heures devant le cinéma.', 'Let’s meet at two o’clock outside the cinema.']] });
+    add({ name: 'Hugo', scale: 0.8, x: 49.5, z: 51.5, h: Math.PI, tunic: [0.95, 0.75, 0.1], hair: [0.55, 0.36, 0.2],
+      say: [['À la piscine, on peut nager.', 'At the swimming pool, you can swim.'], ['Désolé, je ne peux pas. Je dois faire mes devoirs.', 'Sorry, I can’t. I have to do my homework.']] });
+    add({ name: 'La serveuse', x: 61.5, z: 42.5, h: Math.PI / 2, tunic: [0.15, 0.15, 0.15], tile: TX.jacket, hair: [0.3, 0.2, 0.1], longHair: true,
+      say: [['Bonjour! Vous désirez?', 'Hello! What would you like?'], ['Au café, on peut boire un chocolat chaud.', 'At the café, you can drink a hot chocolate.']] });
+    add({ name: 'Le chef de gare', x: 71.5, z: 56.5, h: Math.PI, tunic: [0.15, 0.2, 0.45], tile: TX.jacket, cap: true, face: TX.faceMous,
+      say: [['Le train pour Paris? Il part à trois heures.', 'The train to Paris? It leaves at three o’clock.'], ['À la gare, on peut prendre un train.', 'At the station, you can catch a train.']] });
+    add({ name: 'La libraire', x: 88.5, z: 40.5, h: 0, tunic: [0.4, 0.55, 0.3], hair: [0.6, 0.3, 0.15], longHair: true, face: TX.faceGlasses,
+      say: [['À la librairie, on peut acheter des livres.', 'At the bookshop, you can buy books.'], ['Tu aimes lire? Moi, j’adore!', 'Do you like reading? I love it!']] });
+    add({ name: 'Le gardien', x: 99.5, z: 44.5, h: Math.PI / 2, tunic: [0.45, 0.3, 0.2], tile: TX.jacket, beard: true, hair: [0.6, 0.6, 0.6],
+      say: [['Quinze tampons? Bravo! Tu peux monter.', 'Fifteen stamps? Well done! You can go up.'], ['Du château, on peut voir toute la ville.', 'From the castle, you can see the whole town.']] });
+  },
+  checks() { if (game.done[2] && roomAt() === 3 && P.x > 99 && !game.keep) { game.keep = true; startFinale(); } },
+  onFinale() { showSplash('LE CHÂTEAU', 'Belleville', 'the whole town', 'Fifteen stamps. One castle. What a view!'); },
+  finaleCam(t) {
+    const up = Math.min(1, t / 6), a = Math.PI + t * 0.22;
+    const eye = [KEEP_X + Math.cos(a) * (6 + up * 6), G + 4 + up * 16, KEEP_Z + Math.sin(a) * (6 + up * 6)];
+    return [eye, [56, G + 1, 48]];
+  },
+  fx(room, gold) { if (game.done[2] && room === 3) for (let i = 0; i < 3; i++) spawn(KEEP_X - 5 + Math.random() * 1.5, G + Math.random() * 2, KEEP_Z - 2 + Math.random() * 4, 0, 0.6, 0, 1, gold(), 0.08, 0); },
+  verdict(s, n) {
+    const p = s / n;
+    if (p >= 0.87) return { stars: 3, h: 'Formidable!', quote: '“Fifteen stamps and hardly a slip. You know Belleville better than I do!” — Lucas' };
+    if (p >= 0.65) return { stars: 2, h: 'Très bien!', quote: '“Very good! A few wobbles with au and à la, but you never got lost.” — Lucas' };
+    if (p >= 0.4) return { stars: 1, h: 'Pas mal.', quote: '“Not bad. Remember: à + le = au, à + les = aux, and il n’y a pas de.” — Lucas' };
+    return { stars: 0, h: 'Oh là là…', quote: '“You went to the butcher’s for stamps and came back with sausages. Look at the help tables and try again!” — Lucas' };
+  },
+  landmarks: [[19, G + 3, 48, 'La place du marché'], [39, G + 8, 37, 'Le cinéma'], [49, G + 1, 55, 'La piscine'], [68, G + 16, 36, 'L’église'], [70, G + 6, 59, 'La gare'], [56, G + 2, 23, 'Les collines']],
+};
+const MODES = [LOUVRE, ECOLE, EIFFEL, PARC, VILLE];
 
 // WEBGL
 // ════════════════════════════════════════════════════════════════
@@ -2950,7 +3266,7 @@ function buildSetup() {
     `<label class="tick"><input type="checkbox" data-qtype="${k}"><span class="box"></span><span>${n}<span class="ch">${d}</span></span></label>`).join('');
   $('startBtn').textContent = `Start: ${MODE.title} ▶`;
   $('logo').textContent = MODE.logo; $('splashTxt').textContent = pick(MODE.splash);
-  $('parcLinks').hidden = MODE.key !== 'parc';
+  $('parcLinks').hidden = MODE.key !== 'parc'; $('villeLinks').hidden = MODE.key !== 'ville';
   syncSetup();
 }
 function syncSetup() {

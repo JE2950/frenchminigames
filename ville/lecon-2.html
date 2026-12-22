@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dans ma ville · Leçon 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="lecon-1.html">◀ Leçon 1</a>
+  <h1>Dans ma ville<small>LEÇON 2 · OÙ VAS-TU ? · ON PEUT … · TU VEUX SORTIR ?</small></h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <div class="row"><a class="mc-btn" href="Fiche-ville-lecon-2.pdf" target="_blank" download>Fiche (PDF)</a><a class="mc-btn go" href="../index.html#ville">La ville en 3D ▶</a></div>
+</div></header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="win" id="win" hidden><div class="gui"><h2 id="wh"></h2><p id="wp"></p><button class="mc-btn go" id="wok">Super !</button></div></div>
+<script src="data.js"></script>
+<script src="jeux.js"></script>
+<script>
+{
+const V = VILLE, J = Jeux, P = V.PLACES, cap = V.cap;
+const PRS = ['je', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'];
+const gender = p => p.g === 'pl' ? 'plural' : p.g === 'f' ? 'feminine' : 'masculine';
+const wrongTo = p => p.art === 'le' ? 'à le ' + p.fr : p.art === 'les' ? 'à les ' + p.fr : p.art === 'la' ? 'au ' + p.fr : 'à la ' + p.fr;
+const whyTo = (p, w) => /^à le\b/.test(w) || w === 'à le' ? 'à + le joins up to make au.' : /^à les\b/.test(w) || w === 'à les' ? 'à + les joins up to make aux.' : V.vowel(p.fr) ? `${p.fr} starts with a vowel: à l’.` : `${p.fr} is ${gender(p)}: ${V.to(p)}.`;
+
+const HELP = `<table><tr><th>le → au</th><th>la → à la</th><th>l’ → à l’</th><th>les → aux</th></tr><tr><td>au cinéma</td><td>à la piscine</td><td>à l’église</td><td>aux magasins</td></tr></table>
+<table style="margin-top:8px"><tr><th colspan="2">aller = to go</th></tr><tr><td>je vais</td><td>nous allons</td></tr><tr><td>tu vas</td><td>vous allez</td></tr><tr><td>il / elle / on va</td><td>ils / elles vont</td></tr></table>
+<p style="margin:8px 0 0"><b>On peut</b> + infinitive = you can: À la piscine, on peut <b>nager</b>.<br><b>Tu veux aller au cinéma ?</b> Oui, je veux bien · D’accord · Pourquoi pas ? · Désolé(e), je ne peux pas · Non, merci · Tu rigoles !</p>`;
+
+function shootGame() {
+  return J.shuf(P).slice(0, 12).map(p => {
+    const who = J.pick(['je', 'tu', 'on', 'nous']), f = V.ALLER[who];
+    return { ask: `<span class="pic">${V.spr(p.pic)}</span><b>${cap(who === 'je' ? 'je' : who)} ${f} ___ ${p.fr}.</b><span class="en">${V.goEn(who, p)}.</span>`,
+      opts: ['au', 'à la', 'à l’', 'aux', 'à le', 'à les'], a: V.toWord(p), fr: `${cap(who)} ${f} ${V.to(p)}.`, why: w => whyTo(p, w) };
+  });
+}
+function canGame() {
+  const pool = J.shuf(P), out = [];
+  pool.slice(0, 5).forEach(p => {                                    // at the pool, you can …
+    const others = J.shuf(P.filter(x => x !== p)).slice(0, 3).map(x => x.go);
+    out.push({ head: `<div class="ask"><span class="pic">${V.spr(p.pic)}</span><b>${cap(V.to(p))}, on peut …</b><span class="en">At ${p.en}, you can …</span></div>`, opts: [p.go, ...others], a: p.go, en: `${cap(V.to(p))}, on peut ${p.go}.`,
+      why: o => `You ${P.find(x => x.go === o).goEn} at ${P.find(x => x.go === o).en}.` });
+  });
+  pool.slice(5, 10).forEach(p => {                                   // to buy bread, you go …
+    const others = J.shuf(P.filter(x => x !== p)).slice(0, 2).map(V.to);
+    out.push({ head: `<div class="ask"><b>Pour ${p.go}, je vais …</b><span class="en">To ${p.goEn}, I go …</span></div>`, opts: [V.to(p), ...others, wrongTo(p)], a: V.to(p), en: `Pour ${p.go}, je vais ${V.to(p)}.`,
+      why: o => o === wrongTo(p) ? whyTo(p, o) : `${cap(o)}? Think: where do you ${p.goEn}?` });
+  });
+  return out;
+}
+function goGame() {
+  const pool = J.shuf(P), out = [];
+  for (let k = 0; k < 8; k++) {
+    const p = pool[k], who = ['je', 'il', 'on', 'vous', 'elles', 'tu', 'elle', 'nous'][k], f = V.ALLER[who], time = k % 3 === 0 ? J.pick(V.WHEN) : null;
+    const wrongF = J.pick(Object.values(V.ALLER).filter(x => x !== f));
+    const subj = time ? who : cap(who);
+    const parts = time ? [cap(time[0]) + ',', subj, f, V.to(p)] : [subj, f, V.to(p)];
+    out.push({ pic: `<span class="pic">${V.spr(p.pic)}</span>`, en: `${time ? cap(time[1]) + ', ' + V.goEn(who, p).replace(/^\w/, c => who === 'je' ? 'I' : c.toLowerCase()) : V.goEn(who, p)}.`,
+      parts, traps: [wrongF, wrongTo(p)], key: [...new Set(Object.values(V.ALLER))], fr: parts.join(' ') + '.',
+      why: w => w === wrongF ? `${wrongF} is the wrong part of aller. With ${who}, use ${f}.` : whyTo(p, w) });
+  }
+  return out;
+}
+function inviteGame() {
+  const pool = J.shuf(P.filter(p => !['banque', 'poste', 'pharmacie', 'boucherie', 'collège', 'supermarché', 'épicerie'].includes(p.fr))), out = [];
+  const states = J.shuf(['free', 'free', 'free', 'busy', 'busy', 'hate', 'time', 'time']);
+  const HOURS = [['deux', 2], ['trois', 3], ['quatre', 4], ['cinq', 5], ['six', 6]];
+  states.forEach((s, k) => {
+    const p = pool[k], w = J.pick(V.WHEN), friend = J.pick(['Lucas', 'Chloé', 'Inès', 'Hugo']);
+    if (s === 'time') {
+      const h = J.pick(HOURS), right = `Rendez-vous à ${h[0]} heures devant ${V.the(p)}.`;
+      const wrongH = J.pick(HOURS.filter(x => x !== h));
+      out.push({ head: `<div class="chat"><div class="bub">${friend} : D’accord, on va ${V.to(p)} ! Rendez-vous à quelle heure ?</div></div><div class="diary">${V.spr(p.pic)}<span>Your diary: <b>${h[1]}:00</b> outside ${p.en}</span></div>`,
+        opts: [right, `Rendez-vous à ${wrongH[0]} heures devant ${V.the(p)}.`, `Rendez-vous ${V.to(p)} à quelle heure ?`], a: right, en: `Let’s meet at ${h[1]} o’clock outside ${p.en}.`,
+        why: o => o.includes('quelle') ? 'That is the question, not the answer.' : 'Check the time in your diary.' });
+      return;
+    }
+    const yes = J.pick(V.YES), no = s === 'busy' ? V.NO[0] : V.NO[2], right = s === 'free' ? yes : no;
+    const diary = s === 'free' ? `${V.spr('oui')}<span>Your diary: free! You’d love to go.</span>` : s === 'busy' ? `${V.spr('non')}<span>Your diary: homework all ${w[1].replace(/^on /, '')}.</span>` : `${V.spr('non')}<span>You hate ${p.en}. Your friend must be joking!</span>`;
+    out.push({ head: `<div class="chat"><div class="bub">${friend} : Tu veux aller ${V.to(p)} ${w[0]} ?</div></div><div class="diary">${diary}</div><p class="en" style="color:#555;margin:6px 0 10px">${friend}: Do you want to go to ${p.en} ${w[1]}?</p>`,
+      opts: [yes[0], no[0], s === 'free' ? 'Oui, je veut bien.' : 'Désolé(e), je ne peut pas.'].filter((x, i, a) => a.indexOf(x) === i), a: right[0], en: right[1],
+      why: o => /veut|peut pas\./.test(o) ? 'With je, use veux and peux.' : 'Look at your diary again.' });
+  });
+  return out;
+}
+function raceGame() {
+  const pool = J.shuf(P), out = [];
+  ['je', 'nous', 'ils'].forEach((who, k) => {
+    const p = pool[k], f = V.ALLER[who];
+    out.push({ kind: 'mc', pic: V.spr(p.pic), q: `${cap(who)} ___ ${V.to(p)}.`, en: V.goEn(who, p) + '.', opts: [f, ...J.shuf(['vais', 'vas', 'va', 'allons', 'allez', 'vont'].filter(x => x !== f)).slice(0, 3)], a: f, show: `${cap(who)} ${f} ${V.to(p)}.`,
+      why: o => `${o} goes with ${Object.keys(V.ALLER).filter(x => V.ALLER[x] === o).join(' / ')}.` });
+  });
+  pool.slice(3, 5).forEach(p => out.push({ kind: 'typed', pic: V.spr(p.pic), q: `Je vais ___ ${p.fr}.`, en: `I am going to ${p.en}.`, accept: [V.toWord(p), V.toWord(p).replace('’', "'"), V.to(p)], ph: 'au, à la, à l’ or aux', show: `Je vais ${V.to(p)}.`, why: v => whyTo(p, J.norm(v)) }));
+  pool.slice(5, 7).forEach(p => {
+    const others = J.shuf(P.filter(x => x !== p)).slice(0, 3).map(x => x.go);
+    out.push({ kind: 'mc', pic: V.spr(p.pic), q: `${cap(V.to(p))}, on peut …`, en: `At ${p.en}, you can …`, opts: [p.go, ...others], a: p.go, show: `${cap(V.to(p))}, on peut ${p.go}.` });
+  });
+  const pi = pool[7];
+  out.push({ kind: 'mc', q: `« Tu veux aller ${V.to(pi)} samedi ? »`, en: 'What is your friend asking?', opts: [`Do you want to go to ${pi.en} on Saturday?`, `Can you go to ${pi.en} on Saturday?`, `Are you going to ${pi.en} on Saturday?`, `Do you have to go to ${pi.en} on Saturday?`], a: `Do you want to go to ${pi.en} on Saturday?`, show: 'tu veux = do you want', why: () => 'veux comes from vouloir: to want.' });
+  const pn = pool[8];
+  out.push({ kind: 'mc', q: 'You want to say no politely. Which one?', en: `Tu veux aller ${V.to(pn)} ?`, opts: ['Désolé(e), je ne peux pas.', 'Oui, je veux bien.', 'Pourquoi pas ?', 'D’accord !'], a: 'Désolé(e), je ne peux pas.', show: 'Désolé(e), je ne peux pas. = Sorry, I can’t.', why: () => 'That one says yes!' });
+  const pt = pool[9];
+  out.push({ kind: 'typed', pic: V.spr(pt.pic), q: 'Write in French:', en: `We are going to ${pt.en}.`, accept: [`Nous allons ${V.to(pt)}`, `On va ${V.to(pt)}`].flatMap(x => [x, x.replace('’', "'")]), ph: 'Nous …', show: `Nous allons ${V.to(pt)}. (or On va ${V.to(pt)}.)`, why: () => `nous + aller = nous allons, then ${V.toWord(pt)}.` });
+  return out;
+}
+J.start({
+  key: 'ville-lecon-2', help: HELP,
+  tabs: [
+    { type: 'shoot', name: 'Au, à la, à l’ ou aux ?', en: 'To the …', icon: 'cinema', inst: 'Read the sentence. Shoot the right word for “to the”.<small>à + le = au · à + les = aux. There is no à le and no à les!</small>', make: shootGame },
+    { type: 'choice', name: 'Qu’est-ce qu’on peut faire ?', en: 'What can you do?', icon: 'piscine', inst: 'Choose what you can do at each place, or where you go to do it.<small>on peut + infinitive: on peut nager</small>', make: canGame },
+    { type: 'build', name: 'Où vas-tu ?', en: 'Where are you going?', icon: 'bus', inst: 'Build the sentence with aller. Two blocks are traps!<small>Yellow-topped blocks are parts of aller.</small>', make: goGame },
+    { type: 'choice', name: 'Tu veux sortir ?', en: 'Going out', icon: 'cafe', inst: 'A friend sends you a message. Read your diary, then choose your reply.<small>Oui, je veux bien = yes, I’d like to · Désolé(e) = sorry</small>', make: inviteGame },
+    { type: 'race', name: 'Le grand bus', en: 'The bus race', icon: 'gare', inst: 'Answer to drive the bus to the terminus. Some answers are typed: use the accent buttons.', make: raceGame },
+  ],
+});
+}
+</script>
+</body>
+</html>
