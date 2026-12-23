@@ -33,6 +33,8 @@ The **La Salle de Gym** button on the title screen opens a verb trainer for the 
 - **La Gym**: twelve stations. Conjugate, gapped tables (with and without a word bank), pick the ending, match meanings, match forms, one of three, French to English, English to French, anagrams, Beat the Robot and Boxing.
 - **Fiches**: printable worksheets from the same stations, with an answer key.
 
+The boxing gloves and the robot in `verbes/gym/` are blocky voxel pictures made in Gemini to match the Mini-Jeux.
+
 `verbes/gym.js` and `verbes/worksheet.js` are forks of the Verb Builder's shared files. The only change is that the language name and the praise word can be set (`langName: 'French'`, `praise: 'Bravo !'`); Latin stays the default.
 
 ## Les verbes modaux: two lessons for Year 6 (`modaux/`)
