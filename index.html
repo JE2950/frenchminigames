@@ -707,7 +707,7 @@ actx.putImageData(atlasImg, 0, 0);
 const ICON_SPEC = {
   key: [['r', 2, 7, 8, 2, '#e8c040'], ['c', 11, 8, 3.4, '#e8c040'], ['c', 11, 8, 1.4, '#7a5a10'], ['r', 3, 9, 2, 3, '#e8c040'], ['r', 6, 9, 2, 2, '#e8c040']],
   maison: [['r', 2, 7, 12, 8, '#f0e6d0'], ['r', 1, 5, 14, 2, '#b5523b'], ['r', 3, 3, 10, 2, '#b5523b'], ['r', 5, 1, 6, 2, '#b5523b'], ['r', 7, 10, 3, 5, '#6b4a2a'], ['r', 3, 9, 3, 3, '#8fc3ea'], ['r', 11, 9, 2, 3, '#8fc3ea'], ['r', 0, 15, 16, 1, '#555']],
-  tampon: [['r', 6, 1, 4, 3, '#6b4a2a'], ['r', 7, 4, 2, 4, '#8a6a4a'], ['r', 3, 8, 10, 3, '#3a3a3a'], ['r', 2, 11, 12, 2, '#c0392b'], ['r', 3, 14, 10, 1, '#e06050']],
+  autocollant: [['r', 4, 2, 8, 12, '#f5c518'], ['r', 2, 4, 12, 8, '#f5c518'], ['r', 3, 3, 10, 10, '#f5c518'], ['r', 5, 5, 2, 2, '#1b1b1b'], ['r', 9, 5, 2, 2, '#1b1b1b'], ['r', 4, 8, 1, 1, '#1b1b1b'], ['r', 11, 8, 1, 1, '#1b1b1b'], ['r', 5, 9, 6, 1, '#1b1b1b'], ['r', 11, 11, 3, 3, '#ffffff'], ['r', 10, 10, 1, 1, '#c9a20f']],
   jeton: [['c', 8, 8, 6.5, '#b8860b'], ['c', 8, 8, 5.4, '#f5c518'], ['r', 7, 4, 2, 8, '#b8860b'], ['r', 5, 6, 6, 1, '#b8860b']],
   roue: [['e', 8, 7, 6, 6, '#e8e8f0'], ['r', 7.5, 1, 1, 12, '#c0c0c8'], ['r', 2, 6.5, 12, 1, '#c0c0c8'], ['r', 1, 6, 2, 2, '#d33a2c'], ['r', 13, 6, 2, 2, '#2f6fd6'], ['r', 7, 0, 2, 2, '#f5c518'], ['r', 7, 12, 2, 2, '#3fa33a'], ['r', 4, 13, 1, 3, '#888'], ['r', 11, 13, 1, 3, '#888']],
   ticket: [['r', 1, 4, 14, 8, '#f4e8c8'], ['r', 1, 4, 3, 8, '#c8323a'], ['r', 6, 6, 7, 1, '#555'], ['r', 6, 9, 5, 1, '#555'], ['c', 1, 8, 1.2, '#00000000']],
@@ -2414,24 +2414,24 @@ const VILLE = {
   logo: 'DANS MA VILLE', splash: ['Il y a un château!', 'Tu veux aller au cinéma?', 'Je vais à la boulangerie!', 'Il n’y a pas de piscine!'],
   groups: VL_GROUPS, picks: () => VL_pick, setPicks: p => { VL_pick = p; }, buildQs: VL_build,
   count: () => VL_GROUPS.filter(g => VL_pick[g.k]).length * 120,
-  loading: 'Catching the bus into town…', found: 'Stamps found', unit: 'quarters', labels: ['QUARTIER I', 'QUARTIER II', 'QUARTIER III'],
-  lastMsg: 'Fifteen stamps! The château is open. Go!',
+  loading: 'Catching the bus into town…', found: 'Stickers found', unit: 'quarters', labels: ['QUARTIER I', 'QUARTIER II', 'QUARTIER III'],
+  lastMsg: 'Fifteen stickers! The château is open. Go!',
   doorMsg: r => `The barrier to ${VILLE.rooms[r + 1].name.toLowerCase()} is open.`,
   start: { x: 7.5, z: 48.5, yaw: Math.PI / 2 },
   rooms: [
-    { name: 'La place du marché', en: 'the market square', intro: 'The baker’s, the butcher’s, the chemist’s, the post office and the bank each hold a stamp.' },
+    { name: 'La place du marché', en: 'the market square', intro: 'The baker’s, the butcher’s, the chemist’s, the post office and the bank each hold a sticker.' },
     { name: 'Le quartier des loisirs', en: 'the leisure quarter', intro: 'The cinema, the ice rink, the café, the swimming pool and the stadium.' },
     { name: 'La vieille ville', en: 'the old town', intro: 'The church, the museum, the bookshop, the station and the supermarket.' },
   ],
   final: { name: 'Le château', en: 'the castle', intro: 'Walk up to the castle keep. From the top, you can see the whole town.' },
-  item: () => ['un tampon', 'a stamp', 'tampon'],
+  item: () => ['un autocollant', 'a sticker', 'autocollant'],
   story: {
     h: 'Bienvenue à Belleville!', when: 'BELLEVILLE · NORMANDIE · SAMEDI MATIN',
     body: '<p>You are on a French exchange in <b>Belleville</b>, a little town in Normandy. Your exchange partner, <b>Lucas</b>, has set you a challenge: <b>le rallye de la ville</b>, a treasure hunt around his town.</p>' +
-      '<p>Every shop and building on the route has a <b>stamp</b> for your town passport. Each shopkeeper stamps it only when you answer a question about the town in French: the places, <b>il y a</b>, <b>au / à la / à l’ / aux</b>, and what <b>on peut</b> do there.</p>' +
-      '<p>Fifteen stamps open the <b>château</b>, and from the top of the castle keep you can see the whole town. Bon courage!</p>',
-    how: ['There are <b>three quarters</b>: la place du marché, le quartier des loisirs and la vieille ville. Each hides <b>5 stamps</b>.', '<b>✦ Golden sparkles</b> mark a shop window. Press <b>E</b> (on a tablet, tap <b>USE</b>) and answer the question.',
-      'Remember: <b>le → au</b>, <b>la → à la</b>, <b>l’ → à l’</b>, <b>les → aux</b>, and after <b>il n’y a pas</b> use <b>de</b>.', 'With 5 stamps, the barrier to the next quarter lifts. Then climb the château!'],
+      '<p>Every shop and building on the route has a <b>sticker</b> for your rallye card. Each shopkeeper hands it over only when you answer a question about the town in French: the places, <b>il y a</b>, <b>au / à la / à l’ / aux</b>, and what <b>on peut</b> do there.</p>' +
+      '<p>Fifteen stickers open the <b>château</b>, and from the top of the castle keep you can see the whole town. Bon courage!</p>',
+    how: ['There are <b>three quarters</b>: la place du marché, le quartier des loisirs and la vieille ville. Each hides <b>5 stickers</b>.', '<b>✦ Golden sparkles</b> mark a shop window. Press <b>E</b> (on a tablet, tap <b>USE</b>) and answer the question.',
+      'Remember: <b>le → au</b>, <b>la → à la</b>, <b>l’ → à l’</b>, <b>les → aux</b>, and after <b>il n’y a pas</b> use <b>de</b>.', 'With 5 stickers, the barrier to the next quarter lifts. Then climb the château!'],
     btn: 'Allons-y! ▶',
   },
   roomAt: rowRoomAt,
@@ -2483,7 +2483,7 @@ const VILLE = {
   },
   spawn(add) {
     add({ name: 'Lucas', x: 9.5, z: 45.5, h: 0, tunic: [0.2, 0.45, 0.85], hair: [0.35, 0.22, 0.12], cap: true,
-      say: [['Bienvenue à Belleville!', 'Welcome to Belleville!'], ['Dans ma ville, il y a un château!', 'In my town there is a castle!'], ['Tu dois trouver quinze tampons.', 'You have to find fifteen stamps.']] });
+      say: [['Bienvenue à Belleville!', 'Welcome to Belleville!'], ['Dans ma ville, il y a un château!', 'In my town there is a castle!'], ['Tu dois trouver quinze autocollants.', 'You have to find fifteen stickers.']] });
     add({ name: 'Le boulanger', x: 8.5, z: 39.5, h: 0, tunic: [0.95, 0.95, 0.95], tile: TX.jacket, legs: [0.9, 0.9, 0.95], toque: true,
       say: [['Tu veux une baguette?', 'Do you want a baguette?'], ['À la boulangerie, on peut acheter du pain.', 'At the baker’s, you can buy bread.']] });
     add({ name: 'Madame Dupont', mode: 'loop', path: [[13.5, 52.5], [30.5, 52.5], [30.5, 55.5], [13.5, 55.5]], speed: 0.9, tunic: [0.6, 0.2, 0.5], hair: [0.75, 0.72, 0.7], longHair: true, face: TX.faceGlasses,
@@ -2499,10 +2499,10 @@ const VILLE = {
     add({ name: 'La libraire', x: 88.5, z: 40.5, h: 0, tunic: [0.4, 0.55, 0.3], hair: [0.6, 0.3, 0.15], longHair: true, face: TX.faceGlasses,
       say: [['À la librairie, on peut acheter des livres.', 'At the bookshop, you can buy books.'], ['Tu aimes lire? Moi, j’adore!', 'Do you like reading? I love it!']] });
     add({ name: 'Le gardien', x: 99.5, z: 44.5, h: Math.PI / 2, tunic: [0.45, 0.3, 0.2], tile: TX.jacket, beard: true, hair: [0.6, 0.6, 0.6],
-      say: [['Quinze tampons? Bravo! Tu peux monter.', 'Fifteen stamps? Well done! You can go up.'], ['Du château, on peut voir toute la ville.', 'From the castle, you can see the whole town.']] });
+      say: [['Quinze autocollants? Bravo! Tu peux monter.', 'Fifteen stickers? Well done! You can go up.'], ['Du château, on peut voir toute la ville.', 'From the castle, you can see the whole town.']] });
   },
   checks() { if (game.done[2] && roomAt() === 3 && P.x > 99 && !game.keep) { game.keep = true; startFinale(); } },
-  onFinale() { showSplash('LE CHÂTEAU', 'Belleville', 'the whole town', 'Fifteen stamps. One castle. What a view!'); },
+  onFinale() { showSplash('LE CHÂTEAU', 'Belleville', 'the whole town', 'Fifteen stickers. One castle. What a view!'); },
   finaleCam(t) {
     const up = Math.min(1, t / 6), a = Math.PI + t * 0.22;
     const eye = [KEEP_X + Math.cos(a) * (6 + up * 6), G + 4 + up * 16, KEEP_Z + Math.sin(a) * (6 + up * 6)];
@@ -2511,10 +2511,10 @@ const VILLE = {
   fx(room, gold) { if (game.done[2] && room === 3) for (let i = 0; i < 3; i++) spawn(KEEP_X - 5 + Math.random() * 1.5, G + Math.random() * 2, KEEP_Z - 2 + Math.random() * 4, 0, 0.6, 0, 1, gold(), 0.08, 0); },
   verdict(s, n) {
     const p = s / n;
-    if (p >= 0.87) return { stars: 3, h: 'Formidable!', quote: '“Fifteen stamps and hardly a slip. You know Belleville better than I do!” — Lucas' };
+    if (p >= 0.87) return { stars: 3, h: 'Formidable!', quote: '“Fifteen stickers and hardly a slip. You know Belleville better than I do!” — Lucas' };
     if (p >= 0.65) return { stars: 2, h: 'Très bien!', quote: '“Very good! A few wobbles with au and à la, but you never got lost.” — Lucas' };
     if (p >= 0.4) return { stars: 1, h: 'Pas mal.', quote: '“Not bad. Remember: à + le = au, à + les = aux, and il n’y a pas de.” — Lucas' };
-    return { stars: 0, h: 'Oh là là…', quote: '“You went to the butcher’s for stamps and came back with sausages. Look at the help tables and try again!” — Lucas' };
+    return { stars: 0, h: 'Oh là là…', quote: '“You went to the butcher’s for stickers and came back with sausages. Look at the help tables and try again!” — Lucas' };
   },
   landmarks: [[19, G + 3, 48, 'La place du marché'], [39, G + 8, 37, 'Le cinéma'], [49, G + 1, 55, 'La piscine'], [68, G + 16, 36, 'L’église'], [70, G + 6, 59, 'La gare'], [56, G + 2, 23, 'Les collines']],
 };

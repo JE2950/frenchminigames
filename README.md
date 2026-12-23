@@ -10,7 +10,7 @@ Each game has three rooms with five locks in each, so 15 questions. A setup scre
 | 2 | **L'école**: Madame Sévère has confiscated your pencil case | School subjects with le/la/l'/les, opinions and reasons (j'aime la musique parce que…), je suis fort(e) en…, and reading the timetable (à neuf heures et quart) |
 | 3 | **La tour Eiffel**: the lift left without you, and the pigeons are on strike | Prepositions of place (with pictures), au/à la/à l'/aux, à/en/au/dans (en ville, dans ma ville, à Paris, en France), and directions on a map |
 | 4 | **Le parc d'attractions**: fifteen golden tokens for a ride on the big wheel | pouvoir, vouloir, devoir, savoir and aimer, adorer, détester, préférer + infinitive; ne … pas round the first verb; asking with tu |
-| 5 | **Dans ma ville**: a town rallye round Belleville, fifteen stamps, then the view from the château | Places in town with le / la / l' / les, il y a un / une / des and il n'y a pas de, aller + au / à la / à l' / aux, on peut + infinitive, and inviting a friend out (tu veux sortir ?) |
+| 5 | **Dans ma ville**: a town rallye round Belleville, fifteen stickers, then the view from the château | Places in town with le / la / l' / les, il y a un / une / des and il n'y a pas de, aller + au / à la / à l' / aux, on peut + infinitive, and inviting a friend out (tu veux sortir ?) |
 
 The vocabulary, genders and grammar come from the French department's own sheets:
 - the CE vocabulary list and the IIs CE vocab pack;
