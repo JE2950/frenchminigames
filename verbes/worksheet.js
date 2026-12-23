@@ -76,7 +76,7 @@
   const W = { cfg: null, root: null, mode: "quick", count: 4, perAct: 8, chosen: new Set(), key: true, title: "", last: null };
 
   // What each activity asks pupils to do on paper
-  const INSTRUCTIONS = {
+  const INSTR = () => ({
     typed: `Write the ${LANG()} for each one.`,
     table: "Fill in the gaps.",
     tableBank: "Fill in the gaps using the word bank. Some words in the bank are not needed.",
@@ -90,7 +90,7 @@
     sort: "Write each word in the correct column.",
     toEnglish: "Translate into English.",
     parse: "Give the case and number of each form. Some could be more than one."
-  };
+  });
 
   function allActs() { return [...W.cfg.activities, ...(W.cfg.extra || [])].filter(a => a.printable !== false); }
 
@@ -198,7 +198,7 @@
     const n = W.perAct;
     const rounds = s.rounds;
     const kind = a.kind || s.type;
-    const ins = a.instruction || INSTRUCTIONS[kind === "table" && rounds[0].bank ? "tableBank" : kind] || "";
+    const ins = a.instruction || INSTR()[kind === "table" && rounds[0].bank ? "tableBank" : kind] || "";
     const wrap = (body, key) => ({
       q: `<div class="ws-sec"><h2>${num}. ${esc(a.printTitle || a.title)}</h2><div class="ins">${esc(ins)}</div>${body}</div>`,
       k: `<div class="ws-sec"><h2>${num}. ${esc(a.printTitle || a.title)}</h2>${key}</div>`

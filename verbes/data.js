@@ -16,7 +16,7 @@ window.VERBES = (() => {
   const add = (g, inf, en, extra) => V.push(Object.assign({ id: inf, g, inf, en }, extra || {}));
   // regular -er: the 20 verbs from the -er lesson, and a few more
   [['parler', ['speak', 'speaks']], ['aimer', ['like', 'likes']], ['adorer', ['love', 'loves']], ['détester', ['hate', 'hates']], ['jouer', ['play', 'plays']], ['regarder', ['watch', 'watches']],
-   ['écouter', ['listen', 'listens']], ['habiter', ['live', 'lives']], ['travailler', ['work', 'works']], ['chanter', ['sing', 'sings']], ['danser', ['dance', 'dances']], ['visiter', ['visit', 'visits']],
+   ['écouter', ['listen to', 'listens to']], ['habiter', ['live', 'lives']], ['travailler', ['work', 'works']], ['chanter', ['sing', 'sings']], ['danser', ['dance', 'dances']], ['visiter', ['visit', 'visits']],
    ['penser', ['think', 'thinks']], ['aider', ['help', 'helps']], ['chercher', ['look for', 'looks for']], ['téléphoner', ['phone', 'phones']], ['étudier', ['study', 'studies']], ['donner', ['give', 'gives']],
    ['arriver', ['arrive', 'arrives']], ['rester', ['stay', 'stays']], ['porter', ['wear', 'wears']], ['trouver', ['find', 'finds']]].forEach(([inf, en]) => add('er', inf, en));
   // -er with a spelling change (full forms, and where the stem changes)
@@ -36,7 +36,7 @@ window.VERBES = (() => {
   I('être', ['am', 'are', 'is', 'are', 'are', 'are'], 'suis es est sommes êtes sont', 1);
   I('avoir', ['have', 'has'], 'ai as a avons avez ont', 1);
   I('aller', ['go', 'goes'], 'vais vas va allons allez vont', 1);
-  I('faire', ['do', 'does'], 'fais fais fait faisons faites font', 1);
+  I('faire', ['do', 'does'], 'fais fais fait faisons faites font', 1); V[V.length - 1].mean = 'to do, to make';
   I('prendre', ['take', 'takes'], 'prends prends prend prenons prenez prennent');
   I('comprendre', ['understand', 'understands'], 'comprends comprends comprend comprenons comprenez comprennent');
   I('apprendre', ['learn', 'learns'], 'apprends apprends apprend apprenons apprenez apprennent');
@@ -67,7 +67,7 @@ window.VERBES = (() => {
     if (v.g === 'er2') { const f = form(v, p), e = ['e', 'es', 'e', 'ons', 'ez', 'ent'][p]; return { stem: f.slice(0, f.length - e.length), end: e }; }
     return null;
   }
-  const meaning = v => 'to ' + (v.en.length === 6 ? 'be' : v.en[0] === 'can' ? 'be able to' : v.en[0] === 'must' ? 'have to' : v.en[0]);
+  const meaning = v => v.mean || 'to ' + (v.en.length === 6 ? 'be' : v.en[0] === 'can' ? 'be able to' : v.en[0] === 'must' ? 'have to' : v.en[0]);
   function english(v, p) {
     if (v.en.length === 6) return `${EN_PRON[p]} ${v.en[p]}`.replace('I are', 'I am');
     return `${EN_PRON[p]} ${p === 2 ? v.en[1] : v.en[0]}`;

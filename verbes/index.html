@@ -307,11 +307,14 @@ const target = filter => { const vs = pool(); for (let i = 0; i < 60; i++) { con
 function rounds(n, make) { const out = [], seen = new Set(); for (let i = 0; i < n * 6 && out.length < n; i++) { const r = make(); if (!r) continue; const key = r.key || JSON.stringify(r).slice(0, 120); if (seen.has(key)) continue; seen.add(key); delete r.key; out.push(r); } return out; }
 const plain = f => /^[a-z]+$/.test(f);
 const dict = v => `${v.inf} (${D.meaning(v)})`;
+const table = v => [0, 1, 2, 3, 4, 5].map(p => D.withPron(v, p)).join(', ');
+const tipFor = v => v.g === 'irr' ? `${v.inf} is irregular: ${table(v)}.` : v.g === 'er2' ? `${v.inf} changes its spelling: ${table(v)}.`
+  : `${v.inf}: ${D.stem(v)} + ${D.END[v.g].map(e => e || '–').join(', ')}.`;
 const engQ = (v, p) => `“${D.english(v, p)}”`;
 const ACTS = [
   { id: 'conjugate', group: 'Verb forms', icon: spr('pencil'), title: 'Conjugate', desc: 'Type the French for the verb and person shown.',
     make() { return { type: 'typed', rounds: rounds(N, () => { const x = target(); if (!x) return null;
-      return { key: x.f + x.p, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answers: [x.f, D.withPron(x.v, x.p), D.withPron(x.v, x.p).replace('’', "'")], show: D.withPron(x.v, x.p), latin: true, explain: x.v.g === 'irr' ? `${x.v.inf} is irregular.` : `${G[x.v.g].tip}.` }; }) }; } },
+      return { key: x.f + x.p, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answers: [...new Set([x.f, D.withPron(x.v, x.p), D.withPron(x.v, x.p).replace('’', "'")]), ...(x.p === 2 ? ['elle ' + x.f, 'on ' + x.f] : x.p === 5 ? ['elles ' + x.f] : [])], show: D.withPron(x.v, x.p), latin: true, explain: tipFor(x.v) }; }) }; } },
   { id: 'table', group: 'Verb forms', icon: spr('table'), title: 'Gapped table', desc: 'Fill the gaps in a verb table from memory.',
     make() { return { type: 'table', rounds: rounds(4, () => { const v = pick(pool()); if (!v) return null; const hide = new Set(shuffle([0, 1, 2, 3, 4, 5]).slice(0, 3));
       return { key: v.inf, title: dict(v), sub: `${G[v.g].name} · present tense`, rows: [0, 1, 2, 3, 4, 5].map(p => ({ label: D.PRON[p], answer: D.form(v, p), hidden: hide.has(p), alts: [] })) }; }) }; } },
@@ -321,7 +324,7 @@ const ACTS = [
       return { key: v.inf, title: dict(v), sub: 'Tap a gap, then a form from the bank', bank: true, extra, rows: [0, 1, 2, 3, 4, 5].map(p => ({ label: D.PRON[p], answer: forms[p], hidden: hide.has(p) })) }; }) }; } },
   { id: 'ending', group: 'Verb forms', icon: spr('end'), title: 'Pick the ending', desc: 'The stem is given. Choose the ending that makes the form asked for.',
     make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target(v => v.g !== 'irr'); if (!x) return null; const sp = D.split(x.v, x.p);
-      const set = [...new Set([...D.END[x.v.g === 'er2' ? 'er' : x.v.g], 'e', 'ons', 'is', 'ent'])].filter(e => e !== sp.end && !D.forms(x.v).includes(sp.stem + e));
+      const set = [...new Set([...D.END[x.v.g === 'er2' ? 'er' : x.v.g], 'e', 'ons', 'is', 'ent'])].filter(e => e !== sp.end && sp.stem + e !== x.f);
       const wrong = shuffle(set).slice(0, 2); if (wrong.length < 2) return null; const lab = e => e ? '-' + e : '(no ending)';
       return { key: x.f + x.p, prompt: `<span class="gym-latin">${D.withPron(x.v, x.p).replace(new RegExp(x.f + '$'), '')}${sp.stem}–</span> = ${engQ(x.v, x.p)}`, sub: dict(x.v), options: shuffle([lab(sp.end), ...wrong.map(lab)]), answer: lab(sp.end), latinOptions: true,
         explain: `${sp.stem}<b>${sp.end}</b> = ${x.f}.` }; }) }; } },
@@ -342,7 +345,9 @@ const ACTS = [
   { id: 'en-fr', group: 'Translation', icon: spr('flag'), title: 'English to French', desc: 'Choose the right French form. Watch out for the wrong endings!',
     make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target(); if (!x) return null; const right = D.withPron(x.v, x.p);
       const pr = right.slice(0, right.length - x.f.length), others = D.forms(x.v).filter(f => f !== x.f);
-      const fake = x.v.g === 'irr' ? x.v.inf.slice(0, -2) + ['e', 'es', 'e', 'ons', 'ez', 'ent'][x.p] : x.v.inf.slice(0, -2) + D.END[x.v.g === 'ir' ? 'er' : x.v.g === 're' ? 'ir' : 're'][x.p];
+      // the form a learner would wrongly make: the regular pattern for its ending (nous mangons, j’achete, je venis), or the wrong group's endings
+      const end = x.v.inf.endsWith('er') ? 'er' : x.v.inf.endsWith('ir') ? 'ir' : 're';
+      const fake = x.v.inf.endsWith('oir') ? x.v.inf.slice(0, -3) + D.END.er[x.p] : (x.v.g === 'irr' || x.v.g === 'er2') ? x.v.inf.slice(0, -2) + D.END[end][x.p] : x.v.inf.slice(0, -2) + D.END[x.v.g === 'er' ? 'ir' : 'er'][x.p];
       const wrong = shuffle([...new Set([fake, ...others])].filter(f => f !== x.f)).slice(0, 2).map(f => pr + f);
       return { key: right, prompt: engQ(x.v, x.p), sub: dict(x.v), options: shuffle([right, ...wrong]), answer: right, latinOptions: true, explain: `${right}.` }; }) }; } },
   { id: 'anagram', group: 'Spelling', icon: spr('letters'), title: 'Anagram', desc: 'Unscramble the letters to make the French form.',
