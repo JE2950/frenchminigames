@@ -96,6 +96,11 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
 .filters{display:grid;gap:10px;margin-bottom:14px}
 .filters .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .dot{width:10px;height:10px;border:2px solid #000;background:var(--c)}
+.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;background:#e6e6e6;border:2px solid #000;padding:10px}
+.pick-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.pick-verbs{display:flex;flex-wrap:wrap;gap:5px}
+.vchip{cursor:pointer;font:700 14px Lexend,sans-serif;padding:6px 10px;border:2px solid #000;background:#fff;color:#555;touch-action:manipulation}
+.vchip.on{background:var(--c);color:#fff;text-shadow:1px 1px 0 #000}
 /* sort */
 .deck{display:flex;flex-wrap:wrap;gap:10px;min-height:70px;margin:12px 0}
 .vcard{cursor:pointer;background:#fff;border:2px solid #000;box-shadow:inset -2px -3px 0 #aaa;padding:10px 14px;font-weight:800;font-size:17px;text-align:left;touch-action:manipulation}
@@ -181,14 +186,25 @@ $('#logo').innerHTML = spr('dumbbell');
 const S = { groups: ['er', 'ir', 're', 'irr'], persons: [0, 1, 2, 3, 4, 5], only: null, accents: 'relaxed' };
 try { Object.assign(S, JSON.parse(localStorage.getItem('fmg-verbes')) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem('fmg-verbes', JSON.stringify(S)); } catch (e) {} };
+function renderPicker() {
+  const sel = new Set(S.only || pool().map(v => v.inf));
+  return `<div class="picker">${Object.entries(G).map(([k, g]) => `<div class="pick-group"><div class="pick-head"><span class="dot" style="--c:${g.colour}"></span><b>${g.name}</b>
+      <button class="btn-link" data-pall="${k}">all</button><button class="btn-link" data-pnone="${k}">none</button></div>
+      <div class="pick-verbs">${D.VERBS.filter(v => v.g === k).map(v => `<button class="vchip${sel.has(v.inf) ? ' on' : ''}" style="--c:${g.colour}" data-pv="${esc(v.inf)}" title="${esc(D.meaning(v))}">${esc(v.inf)}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
 const PRESETS = { all: { name: 'Everything', groups: ['er', 'er2', 'ir', 're', 'irr'], only: null }, big4: { name: 'The big four: être, avoir, aller, faire', groups: ['irr'], only: ['être', 'avoir', 'aller', 'faire'] },
   er20: { name: 'The -er verbs', groups: ['er', 'er2'], only: null }, reg: { name: 'All regular verbs', groups: ['er', 'ir', 're'], only: null } };
-const pool = () => D.VERBS.filter(v => S.groups.includes(v.g) && (!S.only || S.only.includes(v.inf)));
+const pool = () => S.only ? D.VERBS.filter(v => S.only.includes(v.inf)) : D.VERBS.filter(v => S.groups.includes(v.g));
+const poolGroups = () => Object.keys(G).filter(k => pool().some(v => v.g === k));
+const UI = { pick: false, dirty: false };
 function renderFilters() {
   $('#filters').innerHTML = `
-    <div class="row"><span class="label">Verb groups</span>${Object.entries(G).map(([k, g]) => `<button class="pill${S.groups.includes(k) ? ' is-active' : ''}" style="--c:${g.colour}" data-g="${k}"><span class="dot" style="--c:${g.colour}"></span>${g.name}<span class="count">${D.VERBS.filter(v => v.g === k).length}</span></button>`).join('')}</div>
+    <div class="row"><span class="label">Verb groups</span>${Object.entries(G).map(([k, g]) => `<button class="pill${(S.only ? poolGroups().includes(k) : S.groups.includes(k)) ? ' is-active' : ''}" style="--c:${g.colour}" data-g="${k}"><span class="dot" style="--c:${g.colour}"></span>${g.name}<span class="count">${D.VERBS.filter(v => v.g === k).length}</span></button>`).join('')}</div>
     <div class="row"><span class="label">Quick picks</span>${Object.entries(PRESETS).map(([k, p]) => `<button class="pill" data-preset="${k}">${p.name}</button>`).join('')}
-      ${S.only ? `<span class="text-sm"><b>Only:</b> ${S.only.join(', ')} <button class="btn-link" data-clear>show all</button></span>` : ''}</div>
+</div>
+    <div class="row"><span class="label">Verbs</span><button class="pill${UI.pick ? ' is-active' : ''}" style="--c:#2f6fd6" data-pick>✎ ${UI.pick ? 'Done choosing' : 'Choose verbs'}</button>
+      ${S.only ? `<span class="text-sm"><b>Your list (${S.only.length}):</b> ${S.only.join(', ')} <button class="btn-link" data-clear>use the groups again</button></span>` : `<span class="text-sm muted">Tick individual verbs to make your own list.</span>`}</div>
+    ${UI.pick ? renderPicker() : ''}
     <div class="row"><span class="label">Persons</span>${D.PRON.map((p, i) => `<button class="pill${S.persons.includes(i) ? ' is-active' : ''}" style="--c:#4f8a3f" data-p="${i}">${p}</button>`).join('')}
       <span class="text-sm muted">${pool().length} verbs chosen</span></div>
     <div class="row"><span class="label">Accents</span>
@@ -201,7 +217,15 @@ $('#filters').addEventListener('click', e => {
   if (g) { const k = g.dataset.g, i = S.groups.indexOf(k); if (i > -1) { if (S.groups.length > 1) S.groups.splice(i, 1); } else S.groups.push(k); S.only = null; }
   else if (pr) { const x = PRESETS[pr.dataset.preset]; S.groups = [...x.groups]; S.only = x.only ? [...x.only] : null; }
   else if (p) { const k = +p.dataset.p, i = S.persons.indexOf(k); if (i > -1) { if (S.persons.length > 1) S.persons.splice(i, 1); } else S.persons.push(k); }
-  else if (e.target.closest('[data-clear]')) S.only = null;
+  else if (e.target.closest('[data-clear]')) { S.only = null; UI.pick = false; }
+  else if (e.target.closest('[data-pick]')) { UI.pick = !UI.pick; save(); renderFilters(); if (!UI.pick && UI.dirty) { UI.dirty = false; refresh(); } return; }
+  else if (e.target.closest('[data-pv], [data-pall], [data-pnone]')) {
+    const sel = new Set(S.only || pool().map(v => v.inf)), t = e.target.closest('[data-pv], [data-pall], [data-pnone]');
+    if (t.dataset.pv) sel.has(t.dataset.pv) ? sel.delete(t.dataset.pv) : sel.add(t.dataset.pv);
+    else D.VERBS.filter(v => v.g === (t.dataset.pall || t.dataset.pnone)).forEach(v => t.dataset.pall ? sel.add(v.inf) : sel.delete(v.inf));
+    if (sel.size) S.only = D.VERBS.filter(v => sel.has(v.inf)).map(v => v.inf);
+    UI.dirty = true; save(); renderFilters(); return;
+  }
   else if (e.target.closest('[data-acc]')) S.accents = e.target.closest('[data-acc]').dataset.acc;
   else return;
   save(); renderFilters(); refresh();
@@ -221,7 +245,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-vi
 // ── Trier: sort the verbs into their groups ──
 const sortSt = { score: 0, total: 0, sel: null, got: {} };
 function dealSort() {
-  const groups = Object.keys(G).filter(k => S.groups.includes(k) && pool().some(v => v.g === k));
+  const groups = poolGroups();
   const fb = $('#sort-fb');
   if (groups.length < 2) { $('#deck').innerHTML = ''; $('#buckets').innerHTML = ''; fb.classList.remove('hidden'); fb.innerHTML = 'Choose at least two verb groups to sort.'; return; }
   fb.classList.add('hidden'); sortSt.sel = null; sortSt.got = {};
@@ -316,6 +340,20 @@ const table = v => [0, 1, 2, 3, 4, 5].map(p => D.withPron(v, p)).join(', ');
 const tipFor = v => v.g === 'irr' ? `${v.inf} is irregular: ${table(v)}.` : v.g === 'er2' ? `${v.inf} changes its spelling: ${table(v)}.`
   : `${v.inf}: ${D.stem(v)} + ${D.END[v.g].map(e => e || '–').join(', ')}.`;
 const engQ = (v, p) => `“${D.english(v, p)}”`;
+const PRO = {
+  ALL: ['je', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'],
+  BY: [['je'], ['tu'], ['il', 'elle', 'on'], ['nous'], ['vous'], ['ils', 'elles']],
+  // English, the answer, and pronouns that would also be right (never offered as wrong answers)
+  EN: [['I', 'je', []], ['you (to one friend)', 'tu', ['vous']], ['he', 'il', []], ['she', 'elle', []], ['we', 'nous', ['on']], ['we (in everyday speech, takes the il form)', 'on', ['nous']],
+    ['you (to your teacher)', 'vous', ['tu']], ['you (to two friends)', 'vous', ['tu']], ['they (a group of boys)', 'ils', ['elles']], ['they (a group of girls)', 'elles', ['ils']],
+    ['they (boys and girls together)', 'ils', ['elles']], ['it (le livre, the book)', 'il', ['elle']], ['it (la maison, the house)', 'elle', ['il']]],
+  SWAP: [['Marie', 'elle'], ['Paul', 'il'], ['Paul et Marie', 'ils'], ['Marie et Sophie', 'elles'], ['mon père', 'il'], ['ma sœur', 'elle'], ['mes parents', 'ils'], ['ma mère et ma tante', 'elles'],
+    ['mon frère et moi', 'nous'], ['toi et ton frère', 'vous'], ['le chien', 'il'], ['la tortue', 'elle'], ['les garçons', 'ils'], ['les filles', 'elles'], ['Lucas et ses sœurs', 'ils'], ['le professeur', 'il']],
+  TUVOUS: [['your best friend', 'tu'], ['your head teacher', 'vous'], ['your two cousins', 'vous'], ['your dog', 'tu'], ['a shop assistant you don’t know', 'vous'], ['your little brother', 'tu'], ['the whole class', 'vous'], ['a friend’s parent you’ve just met', 'vous']],
+  MEAN: { je: 'I', tu: 'you (one friend)', il: 'he / it', elle: 'she / it', on: 'we / people', nous: 'we', vous: 'you (polite or plural)', ils: 'they (boys or mixed)', elles: 'they (girls)' },
+  WHY: { je: 'je = I (j’ before a vowel).', tu: 'tu = you, to one person you know well.', il: 'il = he, or it for a masculine noun.', elle: 'elle = she, or it for a feminine noun.', on: 'on = we (in everyday speech) or people; it takes the il form.',
+    nous: 'nous = we.', vous: 'vous = you, to more than one person or to be polite.', ils: 'ils = they, for boys or a mixed group.', elles: 'elles = they, for girls only.' },
+};
 const ACTS = [
   { id: 'conjugate', group: 'Verb forms', icon: spr('pencil'), title: 'Conjugate', desc: 'Type the French for the verb and person shown.',
     make() { return { type: 'typed', rounds: rounds(N, () => { const x = target(); if (!x) return null;
@@ -333,6 +371,21 @@ const ACTS = [
       const wrong = shuffle(set).slice(0, 2); if (wrong.length < 2) return null; const lab = e => e ? '-' + e : '(no ending)';
       return { key: x.f + x.p, prompt: `<span class="gym-latin">${D.withPron(x.v, x.p).replace(new RegExp(x.f + '$'), '')}${sp.stem}–</span> = ${engQ(x.v, x.p)}`, sub: dict(x.v), options: shuffle([lab(sp.end), ...wrong.map(lab)]), answer: lab(sp.end), latinOptions: true,
         explain: `${sp.stem}<b>${sp.end}</b> = ${x.f}.` }; }) }; } },
+  { id: 'en-inf', group: 'Vocabulary', icon: spr('flag'), title: 'Which verb?', desc: 'Read the English meaning and choose the French infinitive.',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const v = pick(pool()); if (!v) return null; const wrong = shuffle(D.VERBS.filter(x => x !== v && D.meaning(x) !== D.meaning(v))).slice(0, 3).map(x => x.inf);
+      return { key: v.inf, prompt: `“${D.meaning(v)}”`, sub: 'Choose the infinitive', options: shuffle([v.inf, ...wrong]), answer: v.inf, latinOptions: true, explain: `${v.inf} = ${D.meaning(v)}.` }; }) }; } },
+  { id: 'type-inf', group: 'Vocabulary', icon: spr('pencil'), title: 'Type the infinitive', desc: 'Read the English meaning and type the French verb.',
+    make() { return { type: 'typed', rounds: rounds(N, () => { const v = pick(pool()); if (!v) return null;
+      return { key: v.inf, prompt: `“${D.meaning(v)}”`, sub: `${G[v.g].name} · type the infinitive`, answers: [v.inf], show: v.inf, latin: true, explain: `${v.inf} = ${D.meaning(v)}.` }; }) }; } },
+  { id: 'inf-anagram', group: 'Vocabulary', icon: spr('letters'), title: 'Infinitive anagrams', desc: 'Unscramble the letters to make the French verb.',
+    make() { return { type: 'anagram', rounds: rounds(N, () => { const v = pick(pool().filter(x => x.inf.length <= 11)); if (!v) return null;
+      return { key: v.inf, prompt: `“${D.meaning(v)}”`, sub: 'Unscramble the infinitive', answer: v.inf }; }) }; } },
+  { id: 'inf-robot', img: 'gym/robot.jpg', group: 'Vocabulary', icon: '🤖', title: 'Beat the Robot: infinitives', desc: 'Put the vowels back into the verb before the robot finishes.',
+    make() { return { type: 'robot', rounds: rounds(N, () => { const v = pick(pool().filter(x => /^[a-z]+$/.test(x.inf))); if (!v) return null;
+      return { key: v.inf, prompt: `“${D.meaning(v)}”`, sub: 'the infinitive', answer: v.inf }; }) }; } },
+  { id: 'inf-boxing', img: 'gym/gloves.jpg', group: 'Vocabulary', icon: '🥊', title: 'Vocab boxing', desc: 'Two meanings, six seconds. Punch the right one.',
+    make() { return { type: 'boxing', rounds: rounds(40, () => { const v = pick(pool()); if (!v) return null; const w = pick(D.VERBS.filter(x => x !== v && D.meaning(x) !== D.meaning(v)));
+      return { key: v.inf, prompt: v.inf, latinPrompt: true, sub: G[v.g].name, options: shuffle([D.meaning(v), D.meaning(w)]), answer: D.meaning(v), explain: `${v.inf} = ${D.meaning(v)}.` }; }) }; } },
   { id: 'match-meaning', group: 'Vocabulary', icon: spr('link'), title: 'Match up: meanings', desc: 'Pair each French verb with its English meaning.',
     make() { return { type: 'match', rounds: rounds(3, () => { const ch = shuffle(pool()).slice(0, 6); if (ch.length < 4) return null;
       return { key: ch.map(v => v.inf).join(), title: 'Match the verbs to their meanings', left: ch.map(v => v.inf), right: ch.map(D.meaning), pairs: Object.fromEntries(ch.map((_, i) => [i, i])), latinLeft: true }; }) }; } },
@@ -358,6 +411,34 @@ const ACTS = [
   { id: 'anagram', group: 'Spelling', icon: spr('letters'), title: 'Anagram', desc: 'Unscramble the letters to make the French form.',
     make() { return { type: 'anagram', rounds: rounds(N, () => { const x = target((v, p, f) => plain(f) && f.length >= 4 && f.length <= 12); if (!x) return null;
       return { key: x.f, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answer: x.f }; }) }; } },
+  // ── subject pronouns: every wrong answer is one that really can't be right ──
+  { id: 'pro-en', group: 'Les pronoms', icon: spr('three'), title: 'Who’s who?', desc: 'Choose the French pronoun for the English: I, you, he, she, we, they…',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const [en, fr, also] = pick(PRO.EN);
+      return { key: en, prompt: `“${en}”`, sub: 'Choose the subject pronoun', options: shuffle([fr, ...shuffle(PRO.ALL.filter(x => x !== fr && !also.includes(x))).slice(0, 3)]), answer: fr, latinOptions: true, explain: PRO.WHY[fr] }; }) }; } },
+  { id: 'pro-swap', group: 'Les pronoms', icon: spr('swap'), title: 'Swap in a pronoun', desc: 'Which pronoun can replace Marie, Paul et Marie, les filles…?',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const [who, fr] = pick(PRO.SWAP); const also = fr === 'nous' ? ['on'] : [];
+      return { key: who, prompt: `“${who}”`, latinPrompt: true, sub: 'Which pronoun can replace this?', options: shuffle([fr, ...shuffle(PRO.ALL.filter(x => x !== fr && !also.includes(x))).slice(0, 3)]), answer: fr, latinOptions: true, explain: `${who} → ${fr}. ${PRO.WHY[fr]}` }; }) }; } },
+  { id: 'pro-fit', group: 'Les pronoms', icon: spr('end'), title: 'Which pronoun fits?', desc: 'Look at the verb ending and choose the pronoun that goes with it.',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target(); if (!x) return null;
+      const ok = [0, 1, 2, 3, 4, 5].filter(p => D.form(x.v, p) === x.f).flatMap(p => PRO.BY[p]), el = D.vowel(x.f);
+      let right = pick(PRO.BY[x.p]); if (right === 'je' && el) right = 'j’';
+      const wrong = shuffle(PRO.ALL.filter(p => !ok.includes(p)).map(p => p === 'je' && el ? 'j’' : p)).slice(0, 3);
+      return { key: x.f + x.p, prompt: `<span class="gym-latin">___ ${x.f}</span>`, sub: `${dict(x.v)}`, options: shuffle([right, ...wrong]), answer: right, latinOptions: true,
+        explain: `${right === 'j’' ? 'j’' : right + ' '}${x.f} = ${D.english(x.v, x.p)}.${ok.length > 1 ? ` (${ok.filter(p => p !== right).join(', ')} would fit too.)` : ''}` }; }) }; } },
+  { id: 'pro-tuvous', group: 'Les pronoms', icon: spr('flag'), title: 'tu or vous?', desc: 'Who are you talking to? Choose the right “you”.',
+    make() { return { type: 'mcq', rounds: rounds(Math.min(N, PRO.TUVOUS.length), () => { const [who, r] = pick(PRO.TUVOUS);
+      return { key: who, prompt: `You are talking to ${who}.`, sub: 'Which “you”?', options: ['tu', 'vous'], answer: r, latinOptions: true, explain: r === 'tu' ? 'tu: one person you know well, a child or an animal.' : 'vous: more than one person, or an adult you should be polite to.' }; }) }; } },
+  { id: 'pro-je', group: 'Les pronoms', icon: spr('letters'), title: 'je or j’?', desc: 'Before a vowel or a silent h, je becomes j’. Choose the right sentence.',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target((v, p) => p === 0); const v = x ? x.v : pick(D.VERBS); const f = D.form(v, 0), tu = D.form(v, 1);
+      const right = D.withPron(v, 0), el = D.vowel(f), other = el ? 'je ' + f : 'j’' + f, bad = [tu !== f ? (el ? 'j’' : 'je ') + tu : null, tu !== f ? (el ? 'je ' : 'j’') + tu : null].filter(Boolean);
+      const opts = [...new Set([right, other, ...bad])]; if (opts.length < 2) return null;
+      return { key: v.inf, prompt: `“${D.english(v, 0)}”`, sub: dict(v), options: shuffle(opts), answer: right, latinOptions: true, explain: el ? `${f} starts with a vowel or silent h, so je → j’: ${right}.` : `${f} starts with a consonant, so je stays je: ${right}.` }; }) }; } },
+  { id: 'pro-match', group: 'Les pronoms', icon: spr('link'), title: 'Match up: pronouns', desc: 'Pair each French pronoun with its English.',
+    make() { return { type: 'match', rounds: rounds(3, () => { const ch = shuffle(PRO.ALL).slice(0, 6);
+      return { key: ch.join(), title: 'Match the pronouns', left: ch, right: ch.map(p => PRO.MEAN[p]), pairs: Object.fromEntries(ch.map((_, i) => [i, i])), latinLeft: true }; }) }; } },
+  { id: 'pro-type', group: 'Les pronoms', icon: spr('pencil'), title: 'Type the pronoun', desc: 'Read the English and type the French pronoun.',
+    make() { return { type: 'typed', rounds: rounds(N, () => { const [en, fr, also] = pick(PRO.EN);
+      return { key: en, prompt: `“${en}”`, sub: 'Type the subject pronoun', answers: [fr, ...(fr === 'nous' ? also : [])], show: fr, latin: true, explain: PRO.WHY[fr] }; }) }; } },
   { id: 'robot', img: 'gym/robot.jpg', group: 'Spelling', icon: '🤖', title: 'Beat the Robot', desc: 'Put the vowels back before the robot finishes.',
     make() { return { type: 'robot', rounds: rounds(N, () => { const x = target((v, p, f) => plain(f) && f.length >= 4); if (!x) return null;
       return { key: x.f, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answer: x.f }; }) }; } },
@@ -373,10 +454,10 @@ Gym.init({ root: 'gym-root', familyWord: 'verb group', activities: ACTS, langNam
 
 // ── Fiches: printable worksheets from the same stations ──
 const WS_EXTRA = [{ id: 'ws-sort', group: 'Sorting', icon: '🗂️', title: 'Sort into groups', desc: 'Write each verb in its group column.', kind: 'sort',
-  make() { const groups = Object.keys(G).filter(k => S.groups.includes(k) && pool().some(v => v.g === k)); if (groups.length < 2) return { error: 'Choose at least two verb groups.' };
+  make() { const groups = poolGroups(); if (groups.length < 2) return { error: 'Choose at least two verb groups.' };
     const per = Math.max(2, Math.ceil(16 / groups.length)), vs = groups.flatMap(g => shuffle(pool().filter(v => v.g === g)).slice(0, per));
     return { type: 'sort', rounds: [{ columns: groups.map(k => G[k].name), words: vs.map(v => ({ word: v.inf, col: G[v.g].name })) }] }; } }];
-const wsActs = ACTS.filter(a => a.id !== 'boxing').map(a => a.id === 'robot' ? { ...a, printTitle: 'Missing vowels', printDesc: 'Put the vowels back into each form.' } : a);
+const wsActs = ACTS.filter(a => !['boxing', 'inf-boxing'].includes(a.id)).map(a => a.id === 'robot' ? { ...a, printTitle: 'Missing vowels', printDesc: 'Put the vowels back into each form.' } : a.id === 'inf-robot' ? { ...a, printTitle: 'Missing vowels: infinitives', printDesc: 'Put the vowels back into each verb.' } : a);
 Worksheet.init({ root: 'ws-root', appName: 'La Salle de Gym', langName: 'French', icon: 'data:image/svg+xml,' + encodeURIComponent(spr('dumbbell').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')), activities: wsActs, extra: WS_EXTRA,
   summary: () => `French verbs, present tense · ${S.only ? S.only.join(', ') : S.groups.map(k => G[k].name).join(', ')} · ${S.persons.length === 6 ? 'all persons' : S.persons.map(p => D.PRON[p]).join(', ')}` });
 

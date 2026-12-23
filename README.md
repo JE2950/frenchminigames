@@ -26,11 +26,17 @@ The **Quick practice** button on the title screen opens a typing game for the mo
 
 ## La Salle de Gym: the verb trainer (`verbes/`)
 
-The **La Salle de Gym** button on the title screen opens a verb trainer for the present tense. It brings the Latin Verb Builder's activities across to French: 64 verbs in five groups (regular -er, -er with a spelling change, regular -ir, regular -re, and irregulars such as être, avoir, aller, faire, prendre and the modals). Filters at the top choose the groups and the persons, with quick picks for the big four, the -er verbs and all regular verbs. The page remembers the filters on each device.
+The **La Salle de Gym** button on the title screen opens a verb trainer for the present tense. It brings the Latin Verb Builder's activities across to French: 64 verbs in five groups (regular -er, -er with a spelling change, regular -ir, regular -re, and irregulars such as être, avoir, aller, faire, prendre and the modals). Filters at the top choose the groups and the persons, or **Choose verbs** opens a list of all 64 verbs to tick your own selection, with quick picks for the big four, the -er verbs and all regular verbs. The page remembers the filters on each device.
 
 - **Trier**: sort verbs into their groups. A wrong pick explains why (e.g. *aller ends in -er, but je vais, nous allons: it is irregular*).
 - **Construire**: snap pronoun + stem + ending bricks together, with j’ before a vowel. Regular groups only.
-- **La Gym**: twelve stations. Conjugate, gapped tables (with and without a word bank), pick the ending, match meanings, match forms, one of three, French to English, English to French, anagrams, Beat the Robot and Boxing.
+- **La Gym**: stations in five groups.
+  - *Verb forms*: conjugate, gapped tables (with and without a word bank), pick the ending, match the forms.
+  - *Vocabulary*: which verb? (English → infinitive), type the infinitive, infinitive anagrams, Beat the Robot with infinitives, vocab boxing, match the meanings, one of three.
+  - *Translation*: French to English, English to French.
+  - *Spelling*: anagrams and Beat the Robot with verb forms.
+  - *Les pronoms*: who's who (English → pronoun), swap in a pronoun (Marie → elle, mon frère et moi → nous), which pronoun fits the verb ending, tu or vous, je or j', match the pronouns, type the pronoun. A wrong answer is never one that would also be right (nous and on, il / elle / on with the same form, ils and elles).
+  - *Games*: Boxing.
 - **Accents**: Relaxed (achete counts for achète) or Strict (accents must be right, with accent buttons under the typing boxes and a "check the accents" note when only an accent is wrong). Saved per device with the other filters.
 - **Fiches**: printable worksheets from the same stations, with an answer key.
 
