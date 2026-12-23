@@ -65,7 +65,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
 .option.is-wrong{background:#f0b9b2}.option.is-wrong .key{background:var(--bad)}
 .answer-input{flex:1 1 260px;border:3px solid #000;border-radius:0;padding:11px 14px;font-size:18px;font-weight:700;background:#fff;outline:none;color:var(--ink)}
 .answer-input:focus{box-shadow:0 0 0 3px var(--gold)}
-.answer-input.is-right{background:#bfe8b4}
+.answer-input.is-right{background:#bfe8b4}.answer-input.is-wrong{background:#f0b9b2}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 @keyframes popIn{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
 .animate-pop{animation:popIn .22s both}.animate-shake{animation:shake .32s}
@@ -178,7 +178,7 @@ const spr = k => { let r = ''; ICONS[k].forEach((row, y) => [...row].forEach((ch
 $('#logo').innerHTML = spr('dumbbell');
 
 // ── filters, shared by every view (saved on this device) ──
-const S = { groups: ['er', 'ir', 're', 'irr'], persons: [0, 1, 2, 3, 4, 5], only: null };
+const S = { groups: ['er', 'ir', 're', 'irr'], persons: [0, 1, 2, 3, 4, 5], only: null, accents: 'relaxed' };
 try { Object.assign(S, JSON.parse(localStorage.getItem('fmg-verbes')) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem('fmg-verbes', JSON.stringify(S)); } catch (e) {} };
 const PRESETS = { all: { name: 'Everything', groups: ['er', 'er2', 'ir', 're', 'irr'], only: null }, big4: { name: 'The big four: être, avoir, aller, faire', groups: ['irr'], only: ['être', 'avoir', 'aller', 'faire'] },
@@ -190,7 +190,11 @@ function renderFilters() {
     <div class="row"><span class="label">Quick picks</span>${Object.entries(PRESETS).map(([k, p]) => `<button class="pill" data-preset="${k}">${p.name}</button>`).join('')}
       ${S.only ? `<span class="text-sm"><b>Only:</b> ${S.only.join(', ')} <button class="btn-link" data-clear>show all</button></span>` : ''}</div>
     <div class="row"><span class="label">Persons</span>${D.PRON.map((p, i) => `<button class="pill${S.persons.includes(i) ? ' is-active' : ''}" style="--c:#4f8a3f" data-p="${i}">${p}</button>`).join('')}
-      <span class="text-sm muted">${pool().length} verbs chosen</span></div>`;
+      <span class="text-sm muted">${pool().length} verbs chosen</span></div>
+    <div class="row"><span class="label">Accents</span>
+      <button class="pill${S.accents !== 'strict' ? ' is-active' : ''}" style="--c:#4f8a3f" data-acc="relaxed">Relaxed: accents don’t count</button>
+      <button class="pill${S.accents === 'strict' ? ' is-active' : ''}" style="--c:#d33a2c" data-acc="strict">Strict: accents count</button>
+      <span class="text-sm muted">${S.accents === 'strict' ? 'achete is marked wrong; accent buttons appear under the typing boxes.' : 'achete counts for achète.'}</span></div>`;
 }
 $('#filters').addEventListener('click', e => {
   const g = e.target.closest('[data-g]'), pr = e.target.closest('[data-preset]'), p = e.target.closest('[data-p]');
@@ -198,6 +202,7 @@ $('#filters').addEventListener('click', e => {
   else if (pr) { const x = PRESETS[pr.dataset.preset]; S.groups = [...x.groups]; S.only = x.only ? [...x.only] : null; }
   else if (p) { const k = +p.dataset.p, i = S.persons.indexOf(k); if (i > -1) { if (S.persons.length > 1) S.persons.splice(i, 1); } else S.persons.push(k); }
   else if (e.target.closest('[data-clear]')) S.only = null;
+  else if (e.target.closest('[data-acc]')) S.accents = e.target.closest('[data-acc]').dataset.acc;
   else return;
   save(); renderFilters(); refresh();
 });
@@ -364,7 +369,7 @@ const ACTS = [
 ];
 window.VERB_GYM = { ACTS, S, pool };
 Gym.init({ root: 'gym-root', familyWord: 'verb group', activities: ACTS, langName: 'French', praise: 'Bravo !', title: 'La Gym',
-  intro: 'Quick-fire stations, like a Language Gym. They use the verb groups and persons chosen at the top.', glovesImg: 'gym/gloves.jpg', robotImg: 'gym/robot.jpg' });
+  intro: 'Quick-fire stations, like a Language Gym. They use the verb groups and persons chosen at the top.', strictAccents: () => S.accents === 'strict', accentKeys: ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô', 'û', 'ù'], glovesImg: 'gym/gloves.jpg', robotImg: 'gym/robot.jpg' });
 
 // ── Fiches: printable worksheets from the same stations ──
 const WS_EXTRA = [{ id: 'ws-sort', group: 'Sorting', icon: '🗂️', title: 'Sort into groups', desc: 'Write each verb in its group column.', kind: 'sort',

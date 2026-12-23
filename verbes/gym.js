@@ -52,6 +52,8 @@
     box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
   .gym-letter.used { opacity: .25; cursor: default; }
   .gym-answer-line { min-height: 52px; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 800 28px 'JetBrains Mono', monospace; letter-spacing: .06em; }
+  .gym-accents { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gym-acc { min-width: 44px; min-height: 40px; font-size: 18px; }
   .gym-skeleton { font: 800 clamp(26px, 5vw, 40px) 'JetBrains Mono', monospace; letter-spacing: .12em; margin-top: 14px; }
   .gym-robot { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
   .gym-robot img { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; }
@@ -87,7 +89,31 @@
   document.head.appendChild(style);
 
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z' /]/g, " ").replace(/\s+/g, " ").trim();
+  // Answers are checked without accents unless the app turns strict accents on (cfg.strictAccents() returns true).
+  const loose = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\u2019]/g, "'").replace(/[^a-z' /]/g, " ").replace(/\s+/g, " ").trim();
+  const strict = () => !!(G.cfg && G.cfg.strictAccents && G.cfg.strictAccents());
+  const norm = s => strict()
+    ? String(s).normalize("NFC").toLowerCase().replace(/[\u2019]/g, "'").replace(/[^a-z\u00e0-\u00f6\u00f8-\u00ff\u0153\u00e6' /]/g, " ").replace(/\s+/g, " ").trim()
+    : loose(s);
+  const accentSlip = (answers, v) => strict() && !answers.map(norm).includes(norm(v)) && answers.map(loose).includes(loose(v));
+  // accent buttons under the typing boxes, shown in strict mode: each one types into the box last used
+  function accentKeys(stage, getInput) {
+    if (!strict() || !G.cfg.accentKeys) return;
+    const bar = document.createElement("div");
+    bar.className = "gym-accents mt-4";
+    bar.innerHTML = G.cfg.accentKeys.map(k => `<button type="button" class="gym-chip gym-acc" tabindex="-1">${esc(k)}</button>`).join("");
+    const fbEl = stage.querySelector("#gym-fb");
+    stage.insertBefore(bar, fbEl);
+    bar.querySelectorAll("button").forEach(b => {
+      b.addEventListener("mousedown", e => e.preventDefault());
+      b.onclick = () => {
+        const inp = getInput(); if (!inp || inp.disabled) return;
+        const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
+        inp.value = inp.value.slice(0, a) + b.textContent + inp.value.slice(z);
+        inp.focus(); inp.setSelectionRange(a + 1, a + 1);
+      };
+    });
+  }
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const VOWELS = /[aeiouy]/i;
 
@@ -228,15 +254,17 @@
       <div class="feedback hidden mt-4" id="gym-fb"></div>`;
     const input = document.getElementById("gym-in");
     if (window.matchMedia("(pointer: fine)").matches) input.focus();
+    if (r.latin) accentKeys(stage, () => input);
     document.getElementById("gym-form").onsubmit = e => {
       e.preventDefault();
       if (stage.dataset.done || !input.value.trim()) return;
       stage.dataset.done = 1;
       const ok = r.answers.map(norm).includes(norm(input.value));
+      const slip = !ok && accentSlip(r.answers, input.value);
       G.total++; if (ok) G.score++; updateScore();
       input.disabled = true;
       input.classList.add(ok ? "is-right" : "is-wrong");
-      fb(document.getElementById("gym-fb"), ok, (ok ? `<b>${G.cfg.praise || "Optime!"}</b> ` : `<b>Not quite.</b> The answer is <span class="gym-latin">${esc(r.show)}</span>. `) + (r.explain || ""));
+      fb(document.getElementById("gym-fb"), ok, (ok ? `<b>${G.cfg.praise || "Optime!"}</b> ` : (slip ? `<b>Check the accents.</b> The answer is <span class="gym-latin">${esc(r.show)}</span>. ` : `<b>Not quite.</b> The answer is <span class="gym-latin">${esc(r.show)}</span>. `)) + (r.explain || ""));
       nextButton(stage);
     };
   }
@@ -300,6 +328,8 @@
       if (next) { next.focus(); focused = next; }
     });
     if (focused && window.matchMedia("(pointer: fine)").matches) focused.focus();
+    if (!r.bank) accentKeys(stage, () => focused);
+    let slips = 0;
     document.getElementById("gym-check").onclick = () => {
       if (stage.dataset.done) return;
       stage.dataset.done = 1;
@@ -307,14 +337,14 @@
       stage.querySelectorAll("input[data-row]").forEach(inp => {
         const row = r.rows[Number(inp.dataset.row)];
         const ok = [row.answer, ...(row.alts || [])].map(norm).includes(norm(inp.value));
-        if (ok) right++;
+        if (ok) right++; else if (accentSlip([row.answer, ...(row.alts || [])], inp.value)) slips++;
         inp.disabled = true;
         inp.classList.add(ok ? "is-right" : "is-wrong");
         if (!ok) inp.insertAdjacentHTML("afterend", ` <span class="gym-cell-given" style="color:#1f8a4c">${esc(row.answer)}</span>`);
       });
       G.total += hidden.length; G.score += right; updateScore();
       document.getElementById("gym-check").remove();
-      fb(document.getElementById("gym-fb"), right === hidden.length, `${right} of ${hidden.length} correct.`);
+      fb(document.getElementById("gym-fb"), right === hidden.length, `${right} of ${hidden.length} correct.${slips ? ` ${slips === 1 ? "One answer was" : slips + " answers were"} right apart from the accents.` : ""}`);
       nextButton(stage);
     };
   }

@@ -31,6 +31,7 @@ The **La Salle de Gym** button on the title screen opens a verb trainer for the 
 - **Trier**: sort verbs into their groups. A wrong pick explains why (e.g. *aller ends in -er, but je vais, nous allons: it is irregular*).
 - **Construire**: snap pronoun + stem + ending bricks together, with j’ before a vowel. Regular groups only.
 - **La Gym**: twelve stations. Conjugate, gapped tables (with and without a word bank), pick the ending, match meanings, match forms, one of three, French to English, English to French, anagrams, Beat the Robot and Boxing.
+- **Accents**: Relaxed (achete counts for achète) or Strict (accents must be right, with accent buttons under the typing boxes and a "check the accents" note when only an accent is wrong). Saved per device with the other filters.
 - **Fiches**: printable worksheets from the same stations, with an answer key.
 
 The boxing gloves and the robot in `verbes/gym/` are blocky voxel pictures made in Gemini to match the Mini-Jeux.
