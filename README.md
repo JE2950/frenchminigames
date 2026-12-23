@@ -24,6 +24,17 @@ Controls: WASD to walk, the mouse to look, E or a click to use, Esc to pause. On
 
 The **Quick practice** button on the title screen opens a typing game for the mode picked above it. Pigeons swoop over Paris carrying a French phrase with a gap, plus its English (*les ___ vélos · the small bikes*). Type the missing French and press Enter to shoo them away. It uses the topics ticked on the title screen and has accent buttons; an answer with only an accent wrong still hits, for fewer points. Three hearts, faster waves, a best score for each mode, and a list of things to practise at the end.
 
+## La Salle de Gym: the verb trainer (`verbes/`)
+
+The **La Salle de Gym** button on the title screen opens a verb trainer for the present tense. It brings the Latin Verb Builder's activities across to French: 64 verbs in five groups (regular -er, -er with a spelling change, regular -ir, regular -re, and irregulars such as être, avoir, aller, faire, prendre and the modals). Filters at the top choose the groups and the persons, with quick picks for the big four, the -er verbs and all regular verbs. The page remembers the filters on each device.
+
+- **Trier**: sort verbs into their groups. A wrong pick explains why (e.g. *aller ends in -er, but je vais, nous allons: it is irregular*).
+- **Construire**: snap pronoun + stem + ending bricks together, with j’ before a vowel. Regular groups only.
+- **La Gym**: twelve stations. Conjugate, gapped tables (with and without a word bank), pick the ending, match meanings, match forms, one of three, French to English, English to French, anagrams, Beat the Robot and Boxing.
+- **Fiches**: printable worksheets from the same stations, with an answer key.
+
+`verbes/gym.js` and `verbes/worksheet.js` are forks of the Verb Builder's shared files. The only change is that the language name and the praise word can be set (`langName: 'French'`, `praise: 'Bravo !'`); Latin stays the default.
+
 ## Les verbes modaux: two lessons for Year 6 (`modaux/`)
 
 A theme-park unit on a modal verb + an infinitive, built for two one-hour lessons. It uses the same park, words and pictures as Mode 4.

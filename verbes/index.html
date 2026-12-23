@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>La Salle de Gym · French verbs in the present tense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tailwind.css">
+<style>
+/* La Salle de Gym: the Verb Builder's activities for French verbs, in the Les Mini-Jeux block style */
+:root{color-scheme:light;--gui:#c6c6c6;--ink:#2a2a2a;--muted:#4a4a4a;--line:#1b1b1b;--red:#d33a2c;--ok:#3d8a3d;--bad:#9c3a32;--gold:#ffd84a;--stem:#2f6fd6;--vowel:#f5c518;--card:#c6c6c6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Lexend,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:#6b4a2a repeating-linear-gradient(90deg,#7a5532 0 64px,#6b4a2a 64px 66px,#80593a 66px 128px,#6b4a2a 128px 130px);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:280px;z-index:-1;background:#8f8f8f linear-gradient(#9a9a9a,#7d7d7d);
+  background-image:linear-gradient(rgba(0,0,0,.18) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.18) 2px,transparent 2px);background-size:48px 24px,48px 48px}
+button,input{font-family:inherit}
+.p8{shape-rendering:crispEdges}
+/* the gym header: a red-and-white banner over the wall */
+.top{background:repeating-linear-gradient(90deg,#c0392b 0 40px,#f4efe4 40px 80px);border-bottom:6px solid #1b1b1b;padding:12px 16px 10px}
+.bar{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.bar h1{margin:0;flex:1;min-width:240px;font-size:clamp(20px,3vw,30px);font-weight:800;color:#fff;background:#1b1b1bdd;border:3px solid #000;padding:6px 14px;display:flex;align-items:center;gap:12px}
+.bar h1 svg{width:42px;height:42px;flex:none}
+.bar h1 small{display:block;font-size:.42em;letter-spacing:.08em;color:var(--gold);font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+/* block-style buttons and panels */
+.mc-btn,.btn,.seg-btn,.pill,.option,.gym-tile,.gym-chip,.gym-card,.brick,.vcard,.bucket{font-family:Lexend,sans-serif}
+.mc-btn,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:700;font-size:15px;color:#fff;text-shadow:1px 1px 0 #3a3a3a;
+  background:#7d7d7d;border:2px solid #000;border-radius:0;padding:9px 16px;box-shadow:inset 2px 2px 0 #b8b8b8,inset -2px -3px 0 #4a4a4a;text-decoration:none;touch-action:manipulation}
+.mc-btn:hover,.btn:hover{background:#8f8f8f}.mc-btn:active,.btn:active{transform:translateY(2px)}
+.mc-btn.on,.btn-primary,.btn-primary:hover{background:#4f8a3f;box-shadow:inset 2px 2px 0 #7cc06a,inset -2px -3px 0 #2c5a22}
+.btn-primary.is-solved{background:#3d8a3d}
+.btn-ghost{background:#7d7d7d}.btn-dark{background:#3a3a3a;box-shadow:inset 2px 2px 0 #666,inset -2px -3px 0 #111}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-link{background:none;border:0;color:#3a3a3a;font-weight:700;cursor:pointer;text-decoration:underline}
+.panel,.gui{background:var(--gui);border:3px solid #000;border-radius:0;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;padding:18px 20px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.panel-head h2,.gym-top h2,.gui h2{font-size:24px;font-weight:800;margin:0}
+.panel-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+#gym-root>.panel-head,#ws-root>.panel-head{background:var(--gui);border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;padding:14px 18px}
+.label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#3a3a3a}
+.muted{color:var(--muted)}
+.mono,.gym-latin,.option.mono,.answer-input.mono{font-family:Lexend,sans-serif;font-weight:800}
+.gym-latin{color:#7a2418}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.seg-btn,.pill{cursor:pointer;font-weight:700;font-size:13px;color:#fff;text-shadow:1px 1px 0 #333;background:#7d7d7d;border:2px solid #000;padding:6px 12px;box-shadow:inset 2px 2px 0 #b8b8b8,inset -2px -2px 0 #4a4a4a;display:inline-flex;align-items:center;gap:7px;border-radius:0}
+.seg-btn.is-active,.pill.is-active{background:var(--c,#4f8a3f);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.35)}
+.pill .count{font-size:11px;opacity:.8}
+.filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.stat{background:#fff;border:2px solid #000;padding:5px 10px;display:flex;gap:6px;align-items:baseline;font-size:13px}
+.stat span{color:var(--muted)}
+.feedback{border:2px solid #000;padding:10px 14px;font-size:15px;line-height:1.45;font-weight:600}
+.feedback.is-success{background:#bfe8b4}.feedback.is-warn{background:#fff1b8}.feedback.is-error{background:#f0b9b2}
+.option-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.option{display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;background:#fff;border:2px solid #000;box-shadow:inset -2px -3px 0 #aaa;padding:12px 14px;font-size:17px;font-weight:700;color:var(--ink)}
+.option:hover:not(:disabled){background:#fffbe8}
+.option .key{flex:none;width:26px;height:26px;background:#7d7d7d;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
+.option.is-right{background:#bfe8b4}.option.is-right .key{background:var(--ok)}
+.option.is-wrong{background:#f0b9b2}.option.is-wrong .key{background:var(--bad)}
+.answer-input{flex:1 1 260px;border:3px solid #000;border-radius:0;padding:11px 14px;font-size:18px;font-weight:700;background:#fff;outline:none;color:var(--ink)}
+.answer-input:focus{box-shadow:0 0 0 3px var(--gold)}
+.answer-input.is-right{background:#bfe8b4}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@keyframes popIn{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.animate-pop{animation:popIn .22s both}.animate-shake{animation:shake .32s}
+/* the Gym's own pieces in block style */
+.gym-card{background:var(--gui)!important;border:3px solid #000!important;border-radius:0!important;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555!important}
+.gym-card:hover{transform:translateY(-2px);background:#d4d4d4!important}
+.gym-card .ic{border-radius:0!important;border:2px solid #000;background:#cfe3ff!important}
+.gym-card .ic svg{width:40px;height:40px}
+.gym-card span{color:#3a3a3a!important}
+.gym-group{color:#fff!important;text-shadow:2px 2px 0 #000;font-size:13px!important}
+.gym-tile{border:2px solid #000!important;border-radius:0!important;box-shadow:inset -2px -3px 0 #aaa}
+.gym-tile.sel{box-shadow:0 0 0 3px var(--gold)!important}
+.gym-tile.done{background:#bfe8b4!important}
+.gym-chip{border-radius:0!important;border:2px solid #000!important;background:#fff!important}
+.gym-letter{border-radius:0!important;border:2px solid #000!important}
+.gym-bar,.gym-fighter .hp{border-radius:0!important;border:2px solid #000}
+.gym-bar>div,.gym-fighter .hp>div{border-radius:0!important}
+.gym-gloves,.gym-robot img{border-radius:0!important;border:3px solid #000}
+.gym-table td{border-bottom:2px solid #9a9a9a!important}
+.gym-stage{background:var(--gui)}
+.gym-latin,.gym-cell-given,.gym-chip,.gym-answer-line,.gym-skeleton,.gym-row .gym-tile,.gym-flow,.gym-letter{font-family:Lexend,sans-serif!important}
+.gym-top{background:var(--gui);border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;padding:10px 14px}
+.gym-top h2{letter-spacing:0!important}
+.ws-check{background:#e6e6e6!important;border:2px solid #000;border-radius:0!important}
+.ws-num,.ws-title-in{border:2px solid #000!important;border-radius:0!important}
+.ws-preview-wrap{border:3px solid #000;border-radius:0!important}
+/* filters */
+.filters{display:grid;gap:10px;margin-bottom:14px}
+.filters .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.dot{width:10px;height:10px;border:2px solid #000;background:var(--c)}
+/* sort */
+.deck{display:flex;flex-wrap:wrap;gap:10px;min-height:70px;margin:12px 0}
+.vcard{cursor:pointer;background:#fff;border:2px solid #000;box-shadow:inset -2px -3px 0 #aaa;padding:10px 14px;font-weight:800;font-size:17px;text-align:left;touch-action:manipulation}
+.vcard small{display:block;font-weight:400;font-size:12px;color:#555}
+.vcard.sel{box-shadow:0 0 0 4px var(--gold);transform:translateY(-3px)}
+.vcard.bad{animation:shake .32s;background:#f0b9b2}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.bucket{cursor:pointer;min-height:120px;padding:10px;color:#fff;text-shadow:1px 1px 0 #000;border:3px solid #000;background:var(--c);box-shadow:inset 3px 3px 0 rgba(255,255,255,.35),inset -3px -3px 0 rgba(0,0,0,.35);text-align:left;touch-action:manipulation}
+.bucket b{font-size:18px;display:block}.bucket .tip{font-size:12px;opacity:.95}
+.bucket .got{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.bucket .got span{background:#fff;color:#222;text-shadow:none;font-size:12px;padding:2px 6px;border:1px solid #000}
+/* build */
+.target{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;background:#fffbe8;border:2px solid #000;padding:12px 16px;margin-bottom:12px}
+.target b{font-size:clamp(20px,3.2vw,28px);color:#7a2418}
+.slots{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:8px 0 14px;min-height:64px}
+.slot{min-width:110px;min-height:60px;border:3px dashed #555;background:#e6e6e6;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;padding:4px 10px}
+.slot+.slot{border-left:0}.slot.pron{min-width:80px}
+.slot.full{border-style:solid;border-color:#000}
+.slot.bad{background:#f0b9b2;animation:shake .32s}
+.trays{display:grid;gap:10px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tray .label{width:72px}
+.brick{cursor:pointer;font-weight:800;font-size:19px;padding:10px 14px;border:2px solid #000;color:#fff;text-shadow:1px 1px 0 #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -3px 0 rgba(0,0,0,.35);touch-action:manipulation}
+.brick.p{background:#7d7d7d}.brick.s{background:var(--stem)}.brick.e{background:#e8a24a}
+.brick.used{opacity:.35}
+.hint{font-size:14px;margin-top:8px}
+.score{font-weight:800}
+.hidden{display:none!important}
+@media(max-width:640px){.panel,.gui{padding:14px}.slot{min-width:84px;font-size:19px}}
+@media print{body{background:#fff}body::before,.top,.filters,#gym-root,.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="../index.html">◀ Les Mini-Jeux</a>
+  <h1><span id="logo"></span><span>La Salle de Gym<small>LES VERBES AU PRÉSENT · FRENCH VERBS IN THE PRESENT TENSE</small></span></h1>
+  <nav class="tabs" id="tabs">
+    <button class="mc-btn on" data-view="sort">Trier</button><button class="mc-btn" data-view="build">Construire</button><button class="mc-btn" data-view="gym">La Gym</button><button class="mc-btn" data-view="ws">Fiches</button>
+  </nav>
+</div></header>
+<main>
+  <section class="gui filters" id="filters"></section>
+  <section id="view-sort" class="gui">
+    <div class="panel-head"><div><h2>Trier · Sort the verbs</h2><p>Tap a verb, then tap its group. Six new verbs each round.</p></div><div class="stats"><div class="stat"><span>Score</span><b id="sort-score">0 / 0</b></div><button class="btn" id="sort-new">New verbs</button></div></div>
+    <div class="deck" id="deck"></div>
+    <div class="buckets" id="buckets"></div>
+    <div class="feedback is-warn mt-4 hidden" id="sort-fb"></div>
+  </section>
+  <section id="view-build" class="gui hidden">
+    <div class="panel-head"><div><h2>Construire · Build the verb</h2><p>Snap a pronoun, a stem and an ending together to make the form asked for.</p></div><div class="stats"><div class="stat"><span>Score</span><b id="build-score">0 / 0</b></div><div class="stat"><span>Streak</span><b id="build-streak">0</b></div></div></div>
+    <div id="build-area"></div>
+  </section>
+  <section id="view-gym" class="hidden"><div id="gym-root"></div></section>
+  <section id="view-ws" class="hidden"><div id="ws-root"></div></section>
+</main>
+<script src="data.js"></script>
+<script src="gym.js"></script>
+<script src="worksheet.js"></script>
+<script>
+{
+const D = VERBES, $ = s => document.querySelector(s), G = D.GROUPS;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+let AC; function beep(ok) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; (ok ? [660, 990] : [180]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .035; o.connect(g).connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + (ok ? .12 : .25)); }); } catch (e) {} }
+// pixel icons
+const PAL = { k: '#1b1b1b', w: '#ffffff', r: '#d33a2c', g: '#3fa33a', y: '#f5c518', b: '#8b5a2b', x: '#9e9e9e', l: '#2f6fd6', o: '#e8a24a', s: '#cfe3ff', p: '#f28ab8' };
+const ICONS = {
+  dumbbell: ['..........', '..........', 'kk......kk', 'kxk....kxk', 'kxkxxxxkxk', 'kxkxxxxkxk', 'kxk....kxk', 'kk......kk', '..........', '..........'],
+  pencil: ['........kk', '.......kpk', '......kyyk', '.....kyyk.', '....kyyk..', '...kyyk...', '..kyyk....', '.kwyk.....', '.kkk......', '..........'],
+  table: ['kkkkkkkkkk', 'kllllllllk', 'kkkkkkkkkk', 'kwwkwwwwwk', 'kkkkkkkkkk', 'kwwkyyyyyk', 'kkkkkkkkkk', 'kwwkwwwwwk', 'kkkkkkkkkk', '..........'],
+  bricks: ['..........', 'llllkoooo.', 'llllkoooo.', 'kkkkkkkkk.', 'gggkllllk.', 'gggkllllk.', 'kkkkkkkkk.', 'oooogggg..', 'oooogggg..', '..........'],
+  end: ['..........', 'lllll.....', 'lllll.ooo.', 'lllll.ooo.', 'lllll.ooo.', 'lllll.....', '..........', '...kkkk...', '..k.....k.', '..........'],
+  link: ['..........', '.kkk......', 'k...k.....', 'k...kkkk..', '.kkk....k.', '..k....kkk', '..kkkk...k', '.....k...k', '......kkk.', '..........'],
+  three: ['..........', '.kkkkkkk..', '.......k..', '.......k..', '..kkkkkk..', '.......k..', '.......k..', '.kkkkkkk..', '..........', '..........'],
+  letters: ['..........', 'yyy.yyy...', 'yky.yky...', 'yyy.yyy...', '..........', '...yyy.yyy', '...yky.yky', '...yyy.yyy', '..........', '..........'],
+  flag: ['..........', 'llrrww....', 'llrrww....', 'llrrww....', 'llrrww....', 'k.........', 'k.........', 'k.........', 'k.........', '..........'],
+  swap: ['..........', '...k......', '..kk......', '.kkkkkkk..', '..kk......', '...k...k..', '.......kk.', '..kkkkkkk.', '.......kk.', '.......k..'],
+};
+const spr = k => { let r = ''; ICONS[k].forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`; })); return `<svg class="p8" viewBox="0 0 10 10" aria-hidden="true">${r}</svg>`; };
+$('#logo').innerHTML = spr('dumbbell');
+
+// ── filters, shared by every view (saved on this device) ──
+const S = { groups: ['er', 'ir', 're', 'irr'], persons: [0, 1, 2, 3, 4, 5], only: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem('fmg-verbes')) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem('fmg-verbes', JSON.stringify(S)); } catch (e) {} };
+const PRESETS = { all: { name: 'Everything', groups: ['er', 'er2', 'ir', 're', 'irr'], only: null }, big4: { name: 'The big four: être, avoir, aller, faire', groups: ['irr'], only: ['être', 'avoir', 'aller', 'faire'] },
+  er20: { name: 'The -er verbs', groups: ['er', 'er2'], only: null }, reg: { name: 'All regular verbs', groups: ['er', 'ir', 're'], only: null } };
+const pool = () => D.VERBS.filter(v => S.groups.includes(v.g) && (!S.only || S.only.includes(v.inf)));
+function renderFilters() {
+  $('#filters').innerHTML = `
+    <div class="row"><span class="label">Verb groups</span>${Object.entries(G).map(([k, g]) => `<button class="pill${S.groups.includes(k) ? ' is-active' : ''}" style="--c:${g.colour}" data-g="${k}"><span class="dot" style="--c:${g.colour}"></span>${g.name}<span class="count">${D.VERBS.filter(v => v.g === k).length}</span></button>`).join('')}</div>
+    <div class="row"><span class="label">Quick picks</span>${Object.entries(PRESETS).map(([k, p]) => `<button class="pill" data-preset="${k}">${p.name}</button>`).join('')}
+      ${S.only ? `<span class="text-sm"><b>Only:</b> ${S.only.join(', ')} <button class="btn-link" data-clear>show all</button></span>` : ''}</div>
+    <div class="row"><span class="label">Persons</span>${D.PRON.map((p, i) => `<button class="pill${S.persons.includes(i) ? ' is-active' : ''}" style="--c:#4f8a3f" data-p="${i}">${p}</button>`).join('')}
+      <span class="text-sm muted">${pool().length} verbs chosen</span></div>`;
+}
+$('#filters').addEventListener('click', e => {
+  const g = e.target.closest('[data-g]'), pr = e.target.closest('[data-preset]'), p = e.target.closest('[data-p]');
+  if (g) { const k = g.dataset.g, i = S.groups.indexOf(k); if (i > -1) { if (S.groups.length > 1) S.groups.splice(i, 1); } else S.groups.push(k); S.only = null; }
+  else if (pr) { const x = PRESETS[pr.dataset.preset]; S.groups = [...x.groups]; S.only = x.only ? [...x.only] : null; }
+  else if (p) { const k = +p.dataset.p, i = S.persons.indexOf(k); if (i > -1) { if (S.persons.length > 1) S.persons.splice(i, 1); } else S.persons.push(k); }
+  else if (e.target.closest('[data-clear]')) S.only = null;
+  else return;
+  save(); renderFilters(); refresh();
+});
+
+// ── views ──
+let view = 'sort';
+function show(v) {
+  view = v; ['sort', 'build', 'gym', 'ws'].forEach(k => $('#view-' + k).classList.toggle('hidden', k !== v));
+  document.querySelectorAll('#tabs .mc-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  try { history.replaceState(null, '', '#' + v); } catch (e) {}
+  refresh();
+}
+function refresh() { if (view === 'sort') dealSort(); if (view === 'build') nextBuild(); if (view === 'gym') Gym.refresh(); if (view === 'ws') Worksheet.show(); }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) show(b.dataset.view); });
+
+// ── Trier: sort the verbs into their groups ──
+const sortSt = { score: 0, total: 0, sel: null, got: {} };
+function dealSort() {
+  const groups = Object.keys(G).filter(k => S.groups.includes(k) && pool().some(v => v.g === k));
+  const fb = $('#sort-fb');
+  if (groups.length < 2) { $('#deck').innerHTML = ''; $('#buckets').innerHTML = ''; fb.classList.remove('hidden'); fb.innerHTML = 'Choose at least two verb groups to sort.'; return; }
+  fb.classList.add('hidden'); sortSt.sel = null; sortSt.got = {};
+  const deck = shuffle(groups.flatMap(g => shuffle(pool().filter(v => v.g === g)).slice(0, Math.ceil(6 / groups.length) + 1))).slice(0, 6);
+  $('#deck').innerHTML = deck.map(v => `<button class="vcard" data-v="${esc(v.inf)}">${esc(v.inf)}<small>${esc(D.meaning(v))}</small></button>`).join('');
+  $('#buckets').innerHTML = groups.map(k => `<button class="bucket" style="--c:${G[k].colour}" data-b="${k}"><b>${G[k].name}</b><span class="tip">${G[k].tip}</span><div class="got"></div></button>`).join('');
+  $('#view-sort').dataset.answer = deck.map(v => v.inf + '=' + v.g).join('|');
+}
+$('#deck').addEventListener('click', e => { const c = e.target.closest('.vcard'); if (!c) return; document.querySelectorAll('.vcard').forEach(x => x.classList.remove('sel')); c.classList.add('sel'); sortSt.sel = c; });
+$('#buckets').addEventListener('click', e => {
+  const b = e.target.closest('.bucket'); if (!b || !sortSt.sel) return;
+  const v = D.VERBS.find(x => x.inf === sortSt.sel.dataset.v), fb = $('#sort-fb'); sortSt.total++;
+  if (v.g === b.dataset.b) {
+    sortSt.score++; beep(true); b.querySelector('.got').insertAdjacentHTML('beforeend', `<span>${esc(v.inf)}</span>`); sortSt.sel.remove(); sortSt.sel = null;
+    fb.className = 'feedback is-success mt-4'; fb.innerHTML = `<b>Bravo !</b> ${esc(v.inf)} = ${esc(D.meaning(v))}: ${G[v.g].name.toLowerCase()}. ${v.g === 'irr' ? 'je ' + esc(D.form(v, 0)) + ', nous ' + esc(D.form(v, 3)) + ' …' : ''}`;
+    if (!document.querySelector('.vcard')) setTimeout(dealSort, 1200);
+  } else {
+    beep(false); sortSt.sel.classList.remove('bad'); void sortSt.sel.offsetWidth; sortSt.sel.classList.add('bad');
+    const why = v.g === 'irr' ? `${v.inf} ends in -${v.inf.slice(-2)}, but it doesn’t follow the pattern: je ${D.form(v, 0)}, nous ${D.form(v, 3)}. It is irregular.`
+      : v.g === 'er2' ? `${v.inf} is an -er verb with a spelling change: ${D.withPron(v, 0)}, nous ${D.form(v, 3)}.`
+      : `Look at the ending: ${v.inf} ends in -${v.inf.slice(-2)}.`;
+    fb.className = 'feedback is-error mt-4'; fb.innerHTML = `<b>Not quite.</b> ${esc(why)}`;
+  }
+  $('#sort-score').textContent = `${sortSt.score} / ${sortSt.total}`;
+});
+$('#sort-new').onclick = dealSort;
+
+// ── Construire: pronoun + stem + ending bricks ──
+const B = { score: 0, total: 0, streak: 0, t: null, put: {}, hints: 0, tried: false };
+const PRON_BR = ['je', 'j’', 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles'];
+const pronOK = (p, br, f) => p === 0 ? (D.vowel(f) ? br === 'j’' : br === 'je') : p === 2 ? ['il', 'elle', 'on'].includes(br) : p === 5 ? ['ils', 'elles'].includes(br) : br === ['', 'tu', '', 'nous', 'vous'][p];
+function nextBuild() {
+  const vs = pool().filter(v => v.g !== 'irr');
+  const area = $('#build-area');
+  if (!vs.length) { area.innerHTML = '<div class="feedback is-warn">Irregular verbs don’t follow the brick patterns, so they can’t be built here. Add a regular group above, or practise the irregulars in <b>La Gym</b>.</div>'; return; }
+  const v = pick(vs), p = pick(S.persons), sp = D.split(v, p), f = D.form(v, p);
+  B.t = { v, p, sp, f }; B.put = {}; B.hints = 0; B.tried = false;
+  const stems = [...new Set([sp.stem, ...(v.g === 'er2' ? D.forms(v).map((x, i) => D.split(v, i).stem) : []), ...shuffle(vs.filter(x => x !== v)).slice(0, 2).map(x => D.split(x, p).stem)])];
+  const ends = shuffle([...new Set([sp.end, ...D.END[v.g === 'er2' ? 'er' : v.g], ...shuffle(['e', 'es', 'ons', 'is', 'it', 'issons', 's', 'ent', 'issent']).slice(0, 3)])]).slice(0, 7);
+  if (!ends.includes(sp.end)) ends[0] = sp.end;
+  area.dataset.answer = [D.withPron(v, p).split(/[ ’]/)[0] + (D.withPron(v, p).includes('’') ? '’' : ''), sp.stem, sp.end].join('|');
+  const pronShown = shuffle(PRON_BR).slice(0, 10);
+  area.innerHTML = `
+    <div class="target"><b>“${esc(D.english(v, p))}”</b><span>${esc(v.inf)} · ${esc(D.meaning(v))} · ${esc(G[v.g].name)}</span></div>
+    <div class="slots"><div class="slot pron" data-slot="p"></div><div class="slot" data-slot="s"></div><div class="slot" data-slot="e"></div></div>
+    <div class="trays">
+      <div class="tray"><span class="label">Pronoun</span>${pronShown.map(x => `<button class="brick p" data-k="p" data-w="${x}">${x}</button>`).join('')}</div>
+      <div class="tray"><span class="label">Stem</span>${shuffle(stems).map(x => `<button class="brick s" data-k="s" data-w="${esc(x)}">${esc(x)}–</button>`).join('')}</div>
+      <div class="tray"><span class="label">Ending</span>${shuffle(ends).map(x => `<button class="brick e" data-k="e" data-w="${esc(x)}">${x ? '–' + esc(x) : '(no ending)'}</button>`).join('')}</div>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2"><button class="btn btn-primary" id="b-check">Vérifier ✓</button><button class="btn" id="b-hint">Hint</button><button class="btn" id="b-skip">Skip</button></div>
+    <div class="feedback is-warn mt-4 hidden" id="b-fb"></div>`;
+}
+function drawSlots() {
+  ['p', 's', 'e'].forEach(k => { const el = document.querySelector(`[data-slot="${k}"]`), w = B.put[k]; el.classList.remove('bad'); el.classList.toggle('full', w !== undefined); el.textContent = w === undefined ? '' : k === 's' ? w : k === 'e' ? (w || '∅') : w; });
+  document.querySelectorAll('.brick').forEach(b => b.classList.toggle('used', B.put[b.dataset.k] === b.dataset.w));
+}
+$('#build-area').addEventListener('click', e => {
+  const br = e.target.closest('.brick'), sl = e.target.closest('.slot'), t = B.t; if (!t) return;
+  if (br) { B.put[br.dataset.k] = br.dataset.w; drawSlots(); return; }
+  if (sl) { delete B.put[sl.dataset.slot]; drawSlots(); return; }
+  const fb = $('#b-fb');
+  if (e.target.closest('#b-skip')) { B.streak = 0; nextBuild(); upd(); return; }
+  if (e.target.closest('#b-hint')) {
+    B.hints++; fb.className = 'feedback is-warn mt-4';
+    fb.innerHTML = B.hints === 1 ? `${esc(t.v.inf)} is ${G[t.v.g].name.toLowerCase()}: ${G[t.v.g].tip}.` : B.hints === 2 ? `The stem is <b>${esc(t.sp.stem)}–</b>.` : `The answer is <b>${esc(D.withPron(t.v, t.p))}</b>.`;
+    return;
+  }
+  if (!e.target.closest('#b-check')) return;
+  if (B.put.p === undefined || B.put.s === undefined || B.put.e === undefined) { fb.className = 'feedback is-warn mt-4'; fb.textContent = 'Fill all three slots first.'; return; }
+  const okP = pronOK(t.p, B.put.p, t.f), okS = B.put.s === t.sp.stem, okE = B.put.e === t.sp.end;
+  if (!B.tried) B.total++;
+  if (okP && okS && okE) {
+    if (!B.tried && !B.hints) { B.score++; B.streak++; } else B.streak = 0; beep(true);
+    fb.className = 'feedback is-success mt-4'; fb.innerHTML = `<b>Bravo !</b> ${esc(D.withPron(t.v, t.p))} = ${esc(D.english(t.v, t.p))}.${t.v.g === 'er2' && t.p === 3 ? ' Watch the spelling: ' + esc(t.f) + '.' : ''}`;
+    document.querySelectorAll('.slot').forEach(s => s.classList.add('full')); upd(); setTimeout(nextBuild, 1500); return;
+  }
+  B.tried = true; B.streak = 0; beep(false);
+  [['p', okP], ['s', okS], ['e', okE]].forEach(([k, ok]) => { if (!ok) document.querySelector(`[data-slot="${k}"]`).classList.add('bad'); });
+  const msg = !okP ? (t.p === 0 && D.vowel(t.f) ? 'Before a vowel, je becomes j’.' : `The pronoun for “${D.EN_PRON[t.p]}” is ${D.PRON[t.p]}.`) : !okS ? `That stem belongs to another verb or person. ${t.v.g === 'er2' ? 'This verb changes its spelling.' : ''}` : `Check the ending for ${D.PRON[t.p]}: ${G[t.v.g].tip}.`;
+  fb.className = 'feedback is-error mt-4'; fb.innerHTML = `<b>Not quite.</b> The red slots need changing. ${esc(msg)}`; upd();
+});
+function upd() { $('#build-score').textContent = `${B.score} / ${B.total}`; $('#build-streak').textContent = B.streak; }
+
+// ── La Gym: the Verb Builder's activities, in French ──
+const N = 10;
+const target = filter => { const vs = pool(); for (let i = 0; i < 60; i++) { const v = pick(vs), p = pick(S.persons); if (!v) return null; const f = D.form(v, p); if (!filter || filter(v, p, f)) return { v, p, f }; } return null; };
+function rounds(n, make) { const out = [], seen = new Set(); for (let i = 0; i < n * 6 && out.length < n; i++) { const r = make(); if (!r) continue; const key = r.key || JSON.stringify(r).slice(0, 120); if (seen.has(key)) continue; seen.add(key); delete r.key; out.push(r); } return out; }
+const plain = f => /^[a-z]+$/.test(f);
+const dict = v => `${v.inf} (${D.meaning(v)})`;
+const engQ = (v, p) => `“${D.english(v, p)}”`;
+const ACTS = [
+  { id: 'conjugate', group: 'Verb forms', icon: spr('pencil'), title: 'Conjugate', desc: 'Type the French for the verb and person shown.',
+    make() { return { type: 'typed', rounds: rounds(N, () => { const x = target(); if (!x) return null;
+      return { key: x.f + x.p, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answers: [x.f, D.withPron(x.v, x.p), D.withPron(x.v, x.p).replace('’', "'")], show: D.withPron(x.v, x.p), latin: true, explain: x.v.g === 'irr' ? `${x.v.inf} is irregular.` : `${G[x.v.g].tip}.` }; }) }; } },
+  { id: 'table', group: 'Verb forms', icon: spr('table'), title: 'Gapped table', desc: 'Fill the gaps in a verb table from memory.',
+    make() { return { type: 'table', rounds: rounds(4, () => { const v = pick(pool()); if (!v) return null; const hide = new Set(shuffle([0, 1, 2, 3, 4, 5]).slice(0, 3));
+      return { key: v.inf, title: dict(v), sub: `${G[v.g].name} · present tense`, rows: [0, 1, 2, 3, 4, 5].map(p => ({ label: D.PRON[p], answer: D.form(v, p), hidden: hide.has(p), alts: [] })) }; }) }; } },
+  { id: 'table-bank', group: 'Verb forms', icon: spr('bricks'), title: 'Gapped table with word bank', desc: 'Fill the gaps by picking forms from a bank, with decoys.',
+    make() { return { type: 'table', rounds: rounds(4, () => { const v = pick(pool()); if (!v) return null; const hide = new Set(shuffle([0, 1, 2, 3, 4, 5]).slice(0, 4)); const forms = D.forms(v);
+      const extra = shuffle(D.VERBS.filter(x => x.g === v.g && x !== v).flatMap(x => D.forms(x))).filter(f => !forms.includes(f)).slice(0, 3);
+      return { key: v.inf, title: dict(v), sub: 'Tap a gap, then a form from the bank', bank: true, extra, rows: [0, 1, 2, 3, 4, 5].map(p => ({ label: D.PRON[p], answer: forms[p], hidden: hide.has(p) })) }; }) }; } },
+  { id: 'ending', group: 'Verb forms', icon: spr('end'), title: 'Pick the ending', desc: 'The stem is given. Choose the ending that makes the form asked for.',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target(v => v.g !== 'irr'); if (!x) return null; const sp = D.split(x.v, x.p);
+      const set = [...new Set([...D.END[x.v.g === 'er2' ? 'er' : x.v.g], 'e', 'ons', 'is', 'ent'])].filter(e => e !== sp.end && !D.forms(x.v).includes(sp.stem + e));
+      const wrong = shuffle(set).slice(0, 2); if (wrong.length < 2) return null; const lab = e => e ? '-' + e : '(no ending)';
+      return { key: x.f + x.p, prompt: `<span class="gym-latin">${D.withPron(x.v, x.p).replace(new RegExp(x.f + '$'), '')}${sp.stem}–</span> = ${engQ(x.v, x.p)}`, sub: dict(x.v), options: shuffle([lab(sp.end), ...wrong.map(lab)]), answer: lab(sp.end), latinOptions: true,
+        explain: `${sp.stem}<b>${sp.end}</b> = ${x.f}.` }; }) }; } },
+  { id: 'match-meaning', group: 'Vocabulary', icon: spr('link'), title: 'Match up: meanings', desc: 'Pair each French verb with its English meaning.',
+    make() { return { type: 'match', rounds: rounds(3, () => { const ch = shuffle(pool()).slice(0, 6); if (ch.length < 4) return null;
+      return { key: ch.map(v => v.inf).join(), title: 'Match the verbs to their meanings', left: ch.map(v => v.inf), right: ch.map(D.meaning), pairs: Object.fromEntries(ch.map((_, i) => [i, i])), latinLeft: true }; }) }; } },
+  { id: 'match-person', group: 'Verb forms', icon: spr('swap'), title: 'Match up: forms', desc: 'Pair each form of one verb with its English.',
+    make() { return { type: 'match', rounds: rounds(3, () => { const v = pick(pool()); if (!v) return null; const ps = S.persons.length >= 4 ? S.persons : [0, 1, 2, 3, 4, 5];
+      return { key: v.inf, title: `${v.inf}: present tense`, left: ps.map(p => D.withPron(v, p)), right: ps.map(p => D.english(v, p)), pairs: Object.fromEntries(ps.map((_, i) => [i, i])), latinLeft: true }; }) }; } },
+  { id: 'one-of-three', group: 'Vocabulary', icon: spr('three'), title: 'One of three', desc: 'What does the verb mean? Three to choose from.',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const v = pick(pool()); if (!v) return null; const right = D.meaning(v);
+      const wrong = shuffle([...new Set(D.VERBS.filter(x => x !== v).map(D.meaning))].filter(m => m !== right)).slice(0, 2);
+      return { key: v.inf, prompt: v.inf, latinPrompt: true, sub: G[v.g].name, options: shuffle([right, ...wrong]), answer: right, explain: `${v.inf} means “${right}”.` }; }) }; } },
+  { id: 'fr-en', group: 'Translation', icon: spr('flag'), title: 'French to English', desc: 'Choose the English for each verb form.',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target(); if (!x) return null; const right = D.english(x.v, x.p);
+      const wrong = shuffle([0, 1, 2, 3, 4, 5].filter(p => p !== x.p && D.english(x.v, p) !== right).map(p => D.english(x.v, p))).slice(0, 2);
+      return { key: x.f + x.p, prompt: D.withPron(x.v, x.p), latinPrompt: true, sub: dict(x.v), options: shuffle([right, ...wrong]), answer: right, explain: `${D.withPron(x.v, x.p)} = “${right}”.` }; }) }; } },
+  { id: 'en-fr', group: 'Translation', icon: spr('flag'), title: 'English to French', desc: 'Choose the right French form. Watch out for the wrong endings!',
+    make() { return { type: 'mcq', rounds: rounds(N, () => { const x = target(); if (!x) return null; const right = D.withPron(x.v, x.p);
+      const pr = right.slice(0, right.length - x.f.length), others = D.forms(x.v).filter(f => f !== x.f);
+      const fake = x.v.g === 'irr' ? x.v.inf.slice(0, -2) + ['e', 'es', 'e', 'ons', 'ez', 'ent'][x.p] : x.v.inf.slice(0, -2) + D.END[x.v.g === 'ir' ? 'er' : x.v.g === 're' ? 'ir' : 're'][x.p];
+      const wrong = shuffle([...new Set([fake, ...others])].filter(f => f !== x.f)).slice(0, 2).map(f => pr + f);
+      return { key: right, prompt: engQ(x.v, x.p), sub: dict(x.v), options: shuffle([right, ...wrong]), answer: right, latinOptions: true, explain: `${right}.` }; }) }; } },
+  { id: 'anagram', group: 'Spelling', icon: spr('letters'), title: 'Anagram', desc: 'Unscramble the letters to make the French form.',
+    make() { return { type: 'anagram', rounds: rounds(N, () => { const x = target((v, p, f) => plain(f) && f.length >= 4 && f.length <= 12); if (!x) return null;
+      return { key: x.f, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answer: x.f }; }) }; } },
+  { id: 'robot', img: 'gym/robot.jpg', group: 'Spelling', icon: '🤖', title: 'Beat the Robot', desc: 'Put the vowels back before the robot finishes.',
+    make() { return { type: 'robot', rounds: rounds(N, () => { const x = target((v, p, f) => plain(f) && f.length >= 4); if (!x) return null;
+      return { key: x.f, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answer: x.f }; }) }; } },
+  { id: 'boxing', img: 'gym/gloves.jpg', group: 'Games', icon: '🥊', title: 'Boxing', desc: 'Two answers, six seconds. Punch the right translation to win.',
+    make() { return { type: 'boxing', rounds: rounds(40, () => { const x = target(); if (!x) return null; const right = D.english(x.v, x.p);
+      const cand = [0, 1, 2, 3, 4, 5].filter(p => D.english(x.v, p) !== right && D.form(x.v, p) !== x.f).map(p => D.english(x.v, p));
+      const wrong = pick(cand.length ? cand : [D.english(pick(D.VERBS.filter(v => v !== x.v)), x.p)]);
+      return { key: x.f + x.p, prompt: D.withPron(x.v, x.p), latinPrompt: true, sub: dict(x.v), options: shuffle([right, wrong]), answer: right, explain: `${D.withPron(x.v, x.p)} = “${right}”.` }; }) }; } },
+];
+window.VERB_GYM = { ACTS, S, pool };
+Gym.init({ root: 'gym-root', familyWord: 'verb group', activities: ACTS, langName: 'French', praise: 'Bravo !', title: 'La Gym',
+  intro: 'Quick-fire stations, like a Language Gym. They use the verb groups and persons chosen at the top.', glovesImg: 'gym/gloves.jpg', robotImg: 'gym/robot.jpg', wallImg: 'gym/wall.jpg' });
+
+// ── Fiches: printable worksheets from the same stations ──
+const WS_EXTRA = [{ id: 'ws-sort', group: 'Sorting', icon: '🗂️', title: 'Sort into groups', desc: 'Write each verb in its group column.', kind: 'sort',
+  make() { const groups = Object.keys(G).filter(k => S.groups.includes(k) && pool().some(v => v.g === k)); if (groups.length < 2) return { error: 'Choose at least two verb groups.' };
+    const per = Math.max(2, Math.ceil(16 / groups.length)), vs = groups.flatMap(g => shuffle(pool().filter(v => v.g === g)).slice(0, per));
+    return { type: 'sort', rounds: [{ columns: groups.map(k => G[k].name), words: vs.map(v => ({ word: v.inf, col: G[v.g].name })) }] }; } }];
+const wsActs = ACTS.filter(a => a.id !== 'boxing').map(a => a.id === 'robot' ? { ...a, printTitle: 'Missing vowels', printDesc: 'Put the vowels back into each form.' } : a);
+Worksheet.init({ root: 'ws-root', appName: 'La Salle de Gym', langName: 'French', icon: 'data:image/svg+xml,' + encodeURIComponent(spr('dumbbell').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')), activities: wsActs, extra: WS_EXTRA,
+  summary: () => `French verbs, present tense · ${S.only ? S.only.join(', ') : S.groups.map(k => G[k].name).join(', ')} · ${S.persons.length === 6 ? 'all persons' : S.persons.map(p => D.PRON[p]).join(', ')}` });
+
+renderFilters();
+show(['sort', 'build', 'gym', 'ws'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sort');
+}
+</script>
+</body>
+</html>
