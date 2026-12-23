@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dans ma ville · le verbe aller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="../index.html#ville">◀ Les Mini-Jeux</a>
+  <h1>Dans ma ville<small>ENTRAÎNEUR · LE VERBE ALLER</small></h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <div class="row"><a class="mc-btn" href="lecon-1.html">Leçon 1</a><a class="mc-btn go" href="lecon-2.html">Leçon 2 ▶</a></div>
+</div></header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="win" id="win" hidden><div class="gui"><h2 id="wh"></h2><p id="wp"></p><button class="mc-btn go" id="wok">Super !</button></div></div>
+<script src="data.js"></script>
+<script src="jeux.js"></script>
+<script>
+{
+const V = VILLE, J = Jeux, P = V.PLACES, cap = V.cap;
+const ROWS = [['je', 'vais', 'I go'], ['tu', 'vas', 'you go'], ['il / elle / on', 'va', 'he / she goes, we go'], ['nous', 'allons', 'we go'], ['vous', 'allez', 'you go'], ['ils / elles', 'vont', 'they go']];
+const FORMS = ROWS.map(r => r[1]);
+const ownerOf = f => ROWS.find(r => r[1] === f)[0];
+// people who go: subject, its form, its English
+const WHO = [['Je', 'vais', 'I am'], ['Tu', 'vas', 'You are'], ['Lucas', 'va', 'Lucas is'], ['Ma sœur', 'va', 'My sister is'], ['On', 'va', 'We are'], ['Nous', 'allons', 'We are'], ['Vous', 'allez', 'You are'], ['Mes amis', 'vont', 'My friends are'], ['Mes parents', 'vont', 'My parents are'], ['Elles', 'vont', 'They are']];
+const wrongTo = p => p.art === 'le' ? 'à le ' + p.fr : p.art === 'les' ? 'à les ' + p.fr : p.art === 'la' ? 'au ' + p.fr : 'à la ' + p.fr;
+const whyTo = (p, w) => /^à le\b/.test(w) ? 'à + le joins up to make au.' : /^à les\b/.test(w) ? 'à + les joins up to make aux.' : `${p.fr} is ${p.g === 'pl' ? 'plural' : p.g === 'f' ? 'feminine' : 'masculine'}: ${V.to(p)}.`;
+
+const HELP = `<table><tr><th colspan="3">aller = to go (irregular!)</th></tr>${ROWS.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td style="color:#555">${r[2]}</td></tr>`).join('')}</table>
+<p style="margin:8px 0 0">Then “to the”: <b>au</b> cinéma (à + le) · <b>à la</b> piscine · <b>à l’</b>église · <b>aux</b> magasins (à + les).<br>
+Saying no: <b>ne … pas</b> goes round aller: je <b>ne</b> vais <b>pas</b> au parc. Asking: <b>Tu vas</b> au cinéma ? · <b>Où vas-tu</b> ?</p>`;
+
+function shootGame() {
+  return J.shuf([...ROWS, ...ROWS]).slice(0, 12).map(r => ({ ask: `<span>Shoot the right form:</span><b>${r[0]} + aller</b><span class="en">${r[2]}</span>`, opts: FORMS, a: r[1], fr: `${r[0]} ${r[1]}`,
+    why: f => `${f} goes with ${ownerOf(f)}.` }));
+}
+function sortGame() {
+  return J.shuf([...FORMS, ...FORMS]).map(f => ({ html: `<span style="font-size:1.8rem">${f}</span>`, a: ownerOf(f), fr: `${ownerOf(f)} ${f}`,
+    why: b => `${b} goes with ${ROWS.find(r => r[0] === b)[1]}, not ${f}.` }));
+}
+function buildGame() {
+  const pool = J.shuf(P), people = J.shuf(WHO), out = [];
+  for (let k = 0; k < 8; k++) {
+    const p = pool[k], [who, f, en] = people[k % people.length], wrongF = J.pick(FORMS.filter(x => x !== f));
+    const neg = k === 5 || k === 6, q = k === 7;
+    let parts, eng;
+    if (neg) { parts = [who, vowelStart(f) ? 'n’' : 'ne', f, 'pas', V.to(p)]; eng = `${en.replace(/ (am|is|are)$/, m => m + 'n’t').replace('amn’t', 'am not')} going to ${p.en}.`; }
+    else if (q) { parts = ['Tu', 'vas', V.to(p), '?']; eng = `Are you going to ${p.en}?`; }
+    else { parts = [who, f, V.to(p)]; eng = `${en} going to ${p.en}.`; }
+    const fr = parts.join(' ').replace(' ?', ' ?').replace('n’ ', 'n’') + (q ? '' : '.');
+    out.push({ pic: `<span class="pic">${V.spr(p.pic)}</span>`, en: eng, parts, traps: [q ? 'va' : wrongF, wrongTo(p)], key: FORMS, fr,
+      why: w => FORMS.includes(w) ? `${w} goes with ${ownerOf(w)}. With ${q ? 'tu' : who.toLowerCase()}, use ${q ? 'vas' : f}.` : whyTo(p, w) });
+  }
+  return out;
+}
+const vowelStart = f => /^[aeiou]/.test(f);
+function raceGame() {
+  const pool = J.shuf(P), out = [];
+  J.shuf(ROWS).slice(0, 4).forEach(r => out.push({ kind: 'typed', q: `${r[0]} + aller`, en: `Type the right form (${r[2]}).`, accept: [r[1]], ph: 'v… or all…', show: `${r[0]} ${r[1]}`,
+    why: t => FORMS.includes(t.trim().toLowerCase()) ? `${t.trim()} goes with ${ownerOf(t.trim().toLowerCase())}.` : 'aller is irregular: look at the help table.' }));
+  pool.slice(0, 2).forEach((p, k) => { const [who, f, en] = J.pick(WHO);
+    out.push({ kind: 'mc', pic: V.spr(p.pic), q: `${who} ___ ${V.to(p)}.`, en: `${en} going to ${p.en}.`, opts: J.shuf(FORMS).filter(x => x !== f).slice(0, 3).concat(f), a: f, show: `${who} ${f} ${V.to(p)}.`, why: o => `${o} goes with ${ownerOf(o)}.` }); });
+  pool.slice(2, 4).forEach(p => {
+    const right = `Ils vont ${V.to(p)}.`;
+    out.push({ kind: 'mc', pic: V.spr(p.pic), q: `They are going to ${p.en}.`, en: 'Choose the French.', opts: [right, `Ils vas ${V.to(p)}.`, `Ils allons ${V.to(p)}.`, `Ils vont ${wrongTo(p)}.`], a: right, show: right,
+      why: o => o.includes(wrongTo(p)) ? whyTo(p, wrongTo(p)) : 'ils goes with vont.' });
+  });
+  const pn = pool[4];
+  out.push({ kind: 'mc', pic: V.spr(pn.pic), q: `I am not going to ${pn.en}.`, en: 'Choose the French.', opts: [`Je ne vais pas ${V.to(pn)}.`, `Je vais ne pas ${V.to(pn)}.`, `Je ne pas vais ${V.to(pn)}.`, `Je ne vais ${V.to(pn)} pas.`], a: `Je ne vais pas ${V.to(pn)}.`, show: `Je ne vais pas ${V.to(pn)}.`, why: () => 'ne … pas goes round the verb: ne vais pas.' });
+  const pt = pool[5];
+  out.push({ kind: 'typed', pic: V.spr(pt.pic), q: 'Write in French:', en: `We are going to ${pt.en}.`, accept: [`Nous allons ${V.to(pt)}`, `On va ${V.to(pt)}`].flatMap(x => [x, x.replace('’', "'")]), ph: 'Nous …', show: `Nous allons ${V.to(pt)}. (or On va ${V.to(pt)}.)`, why: () => `nous allons, then ${V.toWord(pt)}.` });
+  return out;
+}
+J.start({
+  key: 'ville-aller', help: HELP,
+  tabs: [
+    { type: 'shoot', name: 'Le stand de tir', en: 'Shoot the form', icon: 'bus', inst: 'Read the pronoun. Shoot the right form of aller.<small>aller is irregular: je vais, nous allons, ils vont</small>', make: shootGame },
+    { type: 'sort', name: 'Qui va ?', en: 'Who goes?', icon: 'gare', inst: 'Tap the pronoun that goes with each form of aller.',
+      bins: ROWS.map(r => ({ k: r[0], label: r[0], en: r[2] })), make: sortGame },
+    { type: 'build', name: 'Où vont-ils ?', en: 'Where are they going?', icon: 'parc', inst: 'Build the sentence with aller. Two blocks are traps!<small>Yellow-topped blocks are parts of aller.</small>', make: buildGame },
+    { type: 'race', name: 'Le grand bus', en: 'The bus race', icon: 'cinema', inst: 'Answer to drive the bus to the terminus. Five answers are typed.', make: raceGame },
+  ],
+});
+}
+</script>
+</body>
+</html>

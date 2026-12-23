@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Les infinitifs du parc · vocab trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jeux.css">
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="../index.html#parc">◀ Les Mini-Jeux</a>
+  <h1>Au parc d'attractions<small>LES INFINITIFS · VOCAB TRAINER</small></h1>
+  <div class="stars" id="stars" aria-label="Étoiles"></div>
+  <div class="row"><a class="mc-btn" href="lecon-1.html">Leçon 1</a><a class="mc-btn go" href="lecon-2.html">Leçon 2 ▶</a></div>
+</div></header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<div class="win" id="win" hidden><div class="gui"><h2 id="wh"></h2><p id="wp"></p><button class="mc-btn go" id="wok">Super !</button></div></div>
+<script src="data.js"></script>
+<script src="jeux.js"></script>
+<script>
+{
+const M = MODAUX, J = Jeux, cap = M.cap;
+// the infinitives in the park phrases, and the verbs they follow
+const INF = [
+  ['monter', 'to go up, to get on, to ride', 'montagnes'], ['faire', 'to do, to make', 'roue'], ['manger', 'to eat', 'glace'], ['acheter', 'to buy', 'barbe'],
+  ['boire', 'to drink', 'limonade'], ['prendre', 'to take', 'photo'], ['visiter', 'to visit', 'fantome'], ['conduire', 'to drive', 'auto'],
+  ['voir', 'to see', 'spectacle'], ['gagner', 'to win', 'nounours'], ['nager', 'to swim', 'piscine'], ['crier', 'to scream, to shout', 'crier'],
+  ['attendre', 'to wait (for)', 'montre'], ['lire', 'to read', 'plan'], ['payer', 'to pay (for)', 'billet'],
+].map(([fr, en, pic]) => ({ fr, en, pic }));
+const MODALS = [['pouvoir', 'can, to be able to'], ['vouloir', 'to want'], ['devoir', 'must, to have to'], ['savoir', 'to know how to'], ['aimer', 'to like'], ['adorer', 'to love'], ['détester', 'to hate'], ['préférer', 'to prefer']];
+// the forms a pupil writes by mistake: tu, il and nous
+const IRR = { faire: ['fais', 'fait', 'faisons'], boire: ['bois', 'boit', 'buvons'], prendre: ['prends', 'prend', 'prenons'], conduire: ['conduis', 'conduit', 'conduisons'], voir: ['vois', 'voit', 'voyons'],
+  lire: ['lis', 'lit', 'lisons'], attendre: ['attends', 'attend', 'attendons'], acheter: ['achètes', 'achète', 'achetons'], payer: ['paies', 'paie', 'payons'], manger: ['manges', 'mange', 'mangeons'], nager: ['nages', 'nage', 'nageons'] };
+const wrongs = v => IRR[v] || [v.replace(/er$/, 'es'), v.replace(/er$/, 'e'), v.replace(/er$/, 'ons')];
+const ending = v => /oir$/.test(v) ? 'oir' : /re$/.test(v) ? 're' : 'er';
+const infOf = a => INF.find(x => x.fr === a.inf);
+
+const HELP = `<table><tr><th>infinitive</th><th>meaning</th><th>infinitive</th><th>meaning</th></tr>
+${Array.from({ length: 8 }, (_, k) => [INF[k], INF[k + 8]]).map(([a, b]) => `<tr><td><b>${a.fr}</b></td><td>${a.en}</td><td>${b ? '<b>' + b.fr + '</b>' : ''}</td><td>${b ? b.en : ''}</td></tr>`).join('')}</table>
+<p style="margin:8px 0 0">An infinitive is the “to …” form of a verb. French infinitives end in <b>-er</b> (nager), <b>-re</b> (boire) or <b>-oir</b> (voir).<br>
+After pouvoir, vouloir, devoir, savoir, aimer, adorer, détester and préférer, the second verb <b>stays in the infinitive</b>: je veux <b>manger</b>, not je veux mange.</p>`;
+
+function pairs() { return J.shuf(INF).slice(0, 6).map(v => ({ l: v.fr, r: v.en, pic: M.spr(v.pic) })); }
+function bestForm() {
+  const verbs = ['pouvoir', 'vouloir', 'devoir', 'aimer', 'adorer', 'préférer'];
+  return J.shuf(M.ACTS).slice(0, 10).map(a => {
+    const verb = J.pick(verbs), p = J.pick(['je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils']), f = M.form(verb, p);
+    const rest = a.fr.slice(a.inf.length);
+    return { head: `<div class="ask"><span class="pic">${M.spr(a.pic)}</span><b>${esc(cap(M.subj(p, f) + f))} ___${esc(rest)}.</b><span class="en">${esc(M.english(verb, p, a))}.</span></div>`,
+      opts: [a.inf, ...wrongs(a.inf)], a: a.inf, en: `${cap(M.subj(p, f) + f)} ${a.fr}.`,
+      why: o => `${o} is a conjugated form. After ${verb}, the second verb stays in the infinitive: ${a.inf}.` };
+  });
+}
+function endings() {
+  const pool = J.shuf([...INF.map(v => [v.fr, v.en, v.pic]), ...MODALS.map(([fr, en]) => [fr, en, null])]).slice(0, 12);
+  return pool.map(([fr, en, pic]) => ({ html: `${pic ? M.spr(pic) : ''}<span>${fr}<br><small style="font-weight:400;color:#555">${en}</small></span>`, text: fr, bin: ending(fr), fr: `${fr} ends in -${ending(fr)}: ${en}.`,
+    why: `Look at the last letters of ${fr}.` }));
+}
+function race() {
+  const pool = J.shuf(INF), out = [];
+  pool.slice(0, 4).forEach(v => out.push({ kind: 'mc', q: `${M.spr(v.pic).replace('class="p8 ', 'style="width:46px;height:46px;vertical-align:middle;margin-right:10px" class="p8 ')}${cap(v.en.split(',')[0])}`, en: 'Choose the French infinitive.', opts: [v.fr, ...J.shuf(INF.filter(x => x !== v)).slice(0, 3).map(x => x.fr)], a: v.fr, show: `${v.fr} = ${v.en}`,
+    why: o => `${o} = ${INF.find(x => x.fr === o).en}.` }));
+  pool.slice(4, 7).forEach(v => out.push({ kind: 'typed', q: cap(v.en.split(',')[0]), en: 'Type the French infinitive.', accept: [v.fr], ph: '… -er / -re / -oir', show: `${v.fr} = ${v.en}`,
+    why: t => wrongs(v.fr).includes(t.trim().toLowerCase()) ? 'That is a conjugated form: type the infinitive.' : '' }));
+  pool.slice(7, 9).forEach(v => {
+    const a = M.ACTS.find(x => x.inf === v.fr), verb = J.pick(['pouvoir', 'vouloir']), p = J.pick(['je', 'tu', 'nous']), f = M.form(verb, p);
+    const s = `${cap(M.subj(p, f) + f)} ${a.fr}.`, words = s.replace(/[.’']/g, ' ').split(/\s+/).filter(w => w.length > 1);
+    out.push({ kind: 'mc', q: `${esc(s)}<br><small style="font-weight:400">Which word is the infinitive?</small>`, en: M.english(verb, p, a) + '.', opts: [...new Set(words)].slice(0, 4).includes(a.inf) ? [...new Set(words)].slice(0, 4) : [...new Set(words)].slice(0, 3).concat(a.inf), a: a.inf, show: `${a.inf} is the infinitive (${v.en}).`,
+      why: o => o === f ? `${f} is a form of ${verb}: it changes with the person.` : 'Look for the verb that ends in -er, -re or -oir.' });
+  });
+  const v = pool[9], [w1, w2] = wrongs(v.fr);
+  out.push({ kind: 'mc', q: 'Which sentence is right?', en: `I can ${v.en.split(',')[0].replace(/^to /, '')} …`, opts: [`Je peux ${v.fr} …`, `Je peux ${w2} …`, `Je peux ${w1} …`], a: `Je peux ${v.fr} …`, show: `Je peux ${v.fr} …`, why: () => 'After je peux, use the infinitive.' });
+  return out;
+}
+const esc = J.esc;
+J.start({
+  key: 'modaux-infinitifs',
+  tabs: [
+    { type: 'match', name: 'Les paires', en: 'Match the pairs', icon: 'montagnes', help: HELP, inst: 'Tap a French infinitive, then tap its English meaning.<small>Six new pairs every round.</small>', make: pairs },
+    { type: 'choice', name: 'Le bon infinitif', en: 'The right form', icon: 'glace', help: HELP, inst: 'After pouvoir, vouloir, aimer and the rest, the second verb stays in the infinitive. Choose it!<small>je veux manger, not je veux mange</small>', make: bestForm },
+    { type: 'sort', name: '-er, -re ou -oir ?', en: 'Infinitive endings', icon: 'roue', help: HELP, inst: 'Every infinitive ends in -er, -re or -oir. Tap the right ending.<small>Look at the last letters.</small>',
+      bins: [{ k: 'er', label: '-er', en: 'nager, manger' }, { k: 're', label: '-re', en: 'boire, prendre' }, { k: 'oir', label: '-oir', en: 'voir, pouvoir' }], make: endings },
+    { type: 'race', name: 'La grande course', en: 'The big race', icon: 'billet', help: HELP, inst: 'Answer to push the rollercoaster to the finish. Three answers are typed: use the accent buttons.', make: race },
+  ],
+});
+}
+</script>
+</body>
+</html>

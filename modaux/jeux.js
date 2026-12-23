@@ -32,7 +32,8 @@ window.Jeux = (() => {
     $('#win').hidden = false; $('#wok').focus();
   }
   const prog = (n, res) => `<div class="prog">${Array.from({ length: n }, (_, i) => `<i class="${res[i] === 1 ? 'on' : res[i] === 0 ? 'x' : ''}"></i>`).join('')}</div>`;
-  const helpBtn = (i, verbs) => `<button class="mc-btn" data-help="${i}">Aide : les verbes</button><div class="helpbox" id="h${i}" hidden>${table(verbs)}<p style="margin:8px 0 0">The first verb changes. The second verb stays in the infinitive: je peux <b>nager</b>. <b>ne … pas</b> goes round the first verb: je <b>ne</b> peux <b>pas</b> nager.</p></div>`;
+  const helpBtn = (i, t) => t.help ? `<button class="mc-btn" data-help="${i}">Aide</button><div class="helpbox" id="h${i}" hidden>${t.help}</div>`
+    : `<button class="mc-btn" data-help="${i}">Aide : les verbes</button><div class="helpbox" id="h${i}" hidden>${table(t.verbs)}<p style="margin:8px 0 0">The first verb changes. The second verb stays in the infinitive: je peux <b>nager</b>. <b>ne … pas</b> goes round the first verb: je <b>ne</b> peux <b>pas</b> nager.</p></div>`;
 
   // ── the shooting gallery: hit the right form ──
   function shoot(i, el, t) {
@@ -53,7 +54,7 @@ window.Jeux = (() => {
       el.querySelector('.p').innerHTML = prog(N, res);
     }
     function start() { q = 0; score = 0; res = []; next(); }
-    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst || 'Read the pronoun and the verb. Tap the target with the right form.'}</p><div class="ask"></div><div class="gallery"></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t.verbs)}`;
+    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst || 'Read the pronoun and the verb. Tap the target with the right form.'}</p><div class="ask"></div><div class="gallery"></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t)}`;
     el.querySelector('.gallery').addEventListener('pointerdown', e => {
       const b = e.target.closest('.target'); if (!b || el.querySelector('.gallery').classList.contains('paused')) return;
       const f = b.dataset.f, m = el.querySelector('.msg');
@@ -86,7 +87,7 @@ window.Jeux = (() => {
       el.querySelector('.pool').innerHTML = pool.map(o => blk(o, 'p')).join('');
       el.querySelector('.p').innerHTML = prog(items.length, res);
     }
-    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst || 'Tap the blocks to build the sentence in French. Two blocks are traps!'}<small>Yellow-topped blocks are verbs. Tap a block in your sentence to send it back.</small></p><div class="ask"></div><div class="line" aria-label="Ta phrase"></div><div class="pool" aria-label="Les blocs"></div><div class="row"><button class="mc-btn go" data-c>Vérifier ✓</button><button class="mc-btn" data-x>Effacer</button></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t.verbs)}`;
+    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst || 'Tap the blocks to build the sentence in French. Two blocks are traps!'}<small>Yellow-topped blocks are verbs. Tap a block in your sentence to send it back.</small></p><div class="ask"></div><div class="line" aria-label="Ta phrase"></div><div class="pool" aria-label="Les blocs"></div><div class="row"><button class="mc-btn go" data-c>Vérifier ✓</button><button class="mc-btn" data-x>Effacer</button></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t)}`;
     el.addEventListener('click', e => {
       const b = e.target.closest('.blk'), m = el.querySelector('.msg');
       if (b) { const k = +b.dataset.i; if (b.dataset.w === 'p') put.push(pool.splice(k, 1)[0]); else pool.push(put.splice(k, 1)[0]); draw(); return; }
@@ -117,7 +118,7 @@ window.Jeux = (() => {
       el.querySelector('.opts').innerHTML = shuf(it.opts).map(o => `<button class="mc-btn" data-o="${esc(o)}">${esc(o)}</button>`).join('');
       el.querySelector('.p').innerHTML = prog(items.length, res); el.querySelector('.msg').textContent = '';
     }
-    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst}</p><div class="head"></div><div class="opts"></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t.verbs)}`;
+    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst}</p><div class="head"></div><div class="opts"></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t)}`;
     el.querySelector('.opts').addEventListener('click', e => {
       const b = e.target.closest('.mc-btn'); if (!b || b.disabled) return; const it = items[q], m = el.querySelector('.msg');
       if (b.dataset.o === it.a) { b.classList.add('ok'); el.querySelectorAll('.opts .mc-btn').forEach(x => x.disabled = true); if (!tries) score++; res[q] = tries ? 0 : 1; beep(true); m.className = 'msg'; m.textContent = `Oui ! ${it.en || ''}`; q++; setTimeout(next, 1400); }
@@ -133,11 +134,11 @@ window.Jeux = (() => {
     function next() {
       if (q >= items.length) { finish(i, score, items.length); deal(); return; }
       tries = 0; const it = items[q]; el.dataset.answer = it.bin;
-      el.querySelector('.card').outerHTML = `<div class="card">${esc(it.text)}</div>`;
+      el.querySelector('.card').outerHTML = `<div class="card">${it.html || esc(it.text)}</div>`;
       el.querySelectorAll('.bin').forEach(b => b.classList.remove('ok', 'no'));
       el.querySelector('.p').innerHTML = prog(items.length, res); el.querySelector('.msg').textContent = '';
     }
-    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst}</p><div class="card"></div><div class="bins">${t.bins.map(b => `<button class="bin" data-b="${b.k}">${esc(b.label)}<small>${esc(b.en)}</small></button>`).join('')}</div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t.verbs)}`;
+    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst}</p><div class="card"></div><div class="bins">${t.bins.map(b => `<button class="bin" data-b="${b.k}">${esc(b.label)}<small>${esc(b.en)}</small></button>`).join('')}</div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t)}`;
     el.querySelector('.bins').addEventListener('click', e => {
       const b = e.target.closest('.bin'); if (!b) return; const it = items[q], m = el.querySelector('.msg');
       if (b.dataset.b === it.bin) { b.classList.add('ok'); if (!tries) score++; res[q] = tries ? 0 : 1; beep(true); m.className = 'msg'; m.textContent = `Oui ! ${it.fr}`; q++; setTimeout(next, 1500); }
@@ -171,7 +172,7 @@ window.Jeux = (() => {
       ${Array.from({ length: 14 }, (_, k) => `<rect x="${40 + k * 52}" y="${60 + (k % 3) * 30}" width="6" height="${150 - (k % 3) * 30}" fill="#8a5a34"/>`).join('')}
       <rect x="0" y="186" width="760" height="14" fill="#5a9c47"/><text x="740" y="28" text-anchor="end" font-size="18" font-weight="700" fill="#d33a2c">ARRIVÉE</text>
       <g id="cart"><rect x="-22" y="-30" width="44" height="22" fill="#d33a2c" stroke="#000" stroke-width="3"/><circle cx="-12" cy="-6" r="6" fill="#222"/><circle cx="12" cy="-6" r="6" fill="#222"/><rect x="-14" y="-44" width="12" height="14" fill="#f2c29b" stroke="#000" stroke-width="2"/><rect x="2" y="-44" width="12" height="14" fill="#f2c29b" stroke="#000" stroke-width="2"/></g></svg>
-      <div class="head"></div><div class="ans"></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t.verbs)}`;
+      <div class="head"></div><div class="ans"></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t)}`;
     path = el.querySelector('path'); len = path.getTotalLength();
     el.addEventListener('click', e => {
       const a = e.target.closest('[data-a]'); if (a) { const inp = el.querySelector('input'); const s = inp.selectionStart ?? inp.value.length; inp.value = inp.value.slice(0, s) + a.dataset.a + inp.value.slice(inp.selectionEnd ?? s); inp.focus(); inp.setSelectionRange(s + 1, s + 1); return; }
@@ -188,7 +189,32 @@ window.Jeux = (() => {
     deal();
   }
 
-  const TYPES = { shoot, build, choice, sort, race };
+  // ── matching pairs: tap a word on the left, then its partner on the right ──
+  function match(i, el, t) {
+    let pairs = [], sel = null, score = 0, done = 0, missed = new Set();
+    el.innerHTML = `<h2>${esc(t.name)} · ${esc(t.en)}</h2><p class="inst">${t.inst}</p><div class="mt"><div class="col" data-side="l"></div><div class="col" data-side="r"></div></div><div class="p"></div><div class="msg" aria-live="polite"></div>${helpBtn(i, t)}`;
+    function deal() {
+      pairs = t.make(); sel = null; score = 0; done = 0; missed = new Set(); el.dataset.answer = pairs.map(p => p.l + '=' + p.r).join('|');
+      el.querySelector('[data-side=l]').innerHTML = shuf(pairs).map(p => `<button class="mc-btn" data-k="${esc(p.l)}">${p.pic || ''}${esc(p.l)}</button>`).join('');
+      el.querySelector('[data-side=r]').innerHTML = shuf(pairs).map(p => `<button class="mc-btn" data-k="${esc(p.l)}" data-r>${esc(p.r)}</button>`).join('');
+      prog_(); el.querySelector('.msg').textContent = '';
+    }
+    const prog_ = () => el.querySelector('.p').innerHTML = prog(pairs.length, pairs.map(p => p.ok === undefined ? undefined : p.ok));
+    el.querySelector('.mt').addEventListener('click', e => {
+      const b = e.target.closest('.mc-btn'); if (!b || b.disabled) return; const m = el.querySelector('.msg');
+      if (!b.hasAttribute('data-r')) { el.querySelectorAll('[data-side=l] .mc-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; m.textContent = ''; return; }
+      if (!sel) { m.className = 'msg no'; m.textContent = 'Tap a French word first.'; return; }
+      const p = pairs.find(x => x.l === sel.dataset.k);
+      if (b.dataset.k === sel.dataset.k) {
+        [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; });
+        p.ok = missed.has(p.l) ? 0 : 1; if (p.ok) score++; done++; beep(true); m.className = 'msg'; m.textContent = `Oui ! ${p.l} = ${p.r}`; sel = null; prog_();
+        if (done === pairs.length) { finish(i, score, pairs.length); setTimeout(deal, 700); }
+      } else { missed.add(p.l); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); beep(false); m.className = 'msg no'; m.textContent = `Non: ${b.textContent} is ${pairs.find(x => x.l === b.dataset.k).l}.`; }
+    });
+    deal();
+  }
+
+  const TYPES = { shoot, build, choice, sort, race, match };
   function start(cfg) {
     CFG = cfg;
     try { done = JSON.parse(localStorage.getItem(cfg.key)) || []; } catch (e) { done = []; }

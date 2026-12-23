@@ -30,6 +30,7 @@ A theme-park unit on a modal verb + an infinitive, built for two one-hour lesson
 
 - `modaux/lecon-1.html`: **pouvoir and vouloir**. A shooting gallery for the verb forms, a sentence builder, park signs and the ticket booth (on peut / on ne peut pas, tu veux … ?), and a rollercoaster race.
 - `modaux/lecon-2.html`: **devoir, savoir, aimer, adorer, détester, préférer**. The shooting gallery, a pouvoir / vouloir / devoir / savoir sort, likes and dislikes with faces, and a mixed race.
+- `modaux/infinitifs.html`: **the infinitives trainer**. Match the park infinitives to their meanings, pick the infinitive after a modal (je veux manger, not mange), sort -er / -re / -oir endings, and a race.
 - `modaux/Fiche-modaux-lecon-1.pdf` and `modaux/Fiche-modaux-lecon-2.pdf`: four-page worksheets for each lesson (two pages of tasks with a story and a challenge, a help page, and the answers). Rebuild them with `python3 modaux/src/build_fiches.py` (needs node, Chrome and `npm i @fontsource/lexend`).
 
 The pages work on an iPad: every game is tap-only, apart from the typed answers. Lesson 2 links to the 3D park (`index.html#parc`), and Mode 4's title screen links back to both lessons and both worksheets.
@@ -40,6 +41,7 @@ A town unit that follows the Year 6 Michaelmas scheme of work (places in town, i
 
 - `ville/lecon-1.html`: **les endroits, il y a**. Tap the place on a town map, sort le / la / l' / les, build "Dans ma ville, il y a … / il n'y a pas de …" sentences, and a bus race.
 - `ville/lecon-2.html`: **où vas-tu ? on peut … tu veux sortir ?** A shooting gallery for au / à la / à l' / aux, what you can do at each place, aller sentences, replying to invitations from your diary, and a bus race.
+- `ville/aller.html`: **the aller trainer**. A shooting gallery for the six forms, a who-goes sort, sentences with aller (positive, negative and questions), and a bus race.
 - `ville/Fiche-ville-lecon-1.pdf` and `ville/Fiche-ville-lecon-2.pdf`: four-page worksheets (tasks, a challenge, a help page and answers). Rebuild them with `python3 ville/src/build_fiches.py`.
 
 On the title screen, each unit's lesson and worksheet buttons show only when its own mode is selected (Mode 4 for the modal verbs, Mode 5 for the town).
