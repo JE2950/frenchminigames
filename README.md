@@ -1,6 +1,6 @@
 # Les Mini-Jeux Français
 
-Five Minecraft-style French escape games in one page. Open `index.html` in a browser, or turn on GitHub Pages for this repo. There is nothing to install.
+Five Minecraft-style French escape games in one page, with listening games for every topic. Open `index.html` in a browser, or turn on GitHub Pages for this repo. There is nothing to install.
 
 Each game has three rooms with five locks in each, so 15 questions. A setup screen lets the teacher choose the topics and the question types: multiple choice, typed answers with accent buttons, or both.
 
@@ -23,6 +23,25 @@ Controls: WASD to walk, the mouse to look, E or a click to use, Esc to pause. On
 ## Quick practice: Word Blaster
 
 The **Quick practice** button on the title screen opens a typing game for the mode picked above it. Pigeons swoop over Paris carrying a French phrase with a gap, plus its English (*les ___ vélos · the small bikes*). Type the missing French and press Enter to shoo them away. It uses the topics ticked on the title screen and has accent buttons; an answer with only an accent wrong still hits, for fewer points. Three hearts, faster waves, a best score for each mode, and a list of things to practise at the end.
+
+## Écoute ! listening games (`ecoute/`)
+
+The **🎧 Écoute !** button on the title screen opens listening games for the mode picked above it. Every lesson page, both trainers and the verb gym link to it too. There are six topics, one for each mode plus the verbs, with 857 clips recorded in ElevenLabs by two native French voices, Chloé and Antoine. Every word and sentence is recorded in both voices.
+
+| Topic | What pupils hear |
+|---|---|
+| Le Louvre | nouns with adjectives (un chat noir, un vieil ami); *ami or amie?*, where only the adjective tells you (Mon amie est petite) |
+| L'école | the subjects with le / la / l' / les; opinions and reasons; the time (midi moins le quart); the timetable |
+| La tour Eiffel | où est le chat ? (sur, sous, à côté du …); au / à la / à l' / aux; à Londres, en France, au Japon; directions |
+| Le parc d'attractions | modal sentences from the modaux lessons, with their pictures; *yes or no?*, listening for ne … pas |
+| Dans ma ville | the 24 places with their pictures; je vais au / à la; il y a / il n'y a pas de; on peut; aller; invitations and replies |
+| Les verbes | *one or more than one?* (il finit / ils finissent, elle aime / elles‿aiment); *who is it?* (nous mangeons, j'habite); all 64 infinitives |
+
+Games: Écoute et choisis (choose the meaning), Les images (tap the picture), Trie ! (tap the right box), Le mot qui manque (missing word), Vrai ou faux, Dictée (with Relaxed / Strict accents and accent buttons) and Contre la montre (60 seconds). Each topic also has one or two short dialogues between Chloé and Antoine with comprehension questions, a "show the words" switch, and a replay button on every line. 🐢 plays any clip slowly. Pupils can choose the voice and which parts of the topic to practise; the page remembers this on each device.
+
+The verb gym has its own **Écoute** stations built on the same clips: which verb did you hear?, dictée of infinitives, one or more than one?, who is it? and what does it mean?
+
+How the audio was made: `ecoute/src/build_bank.js` builds the script and the question bank (`ecoute/bank.js`) from the units' own word banks, and writes the clip list. The clips were made with Eleven Multilingual v2, then every clip was transcribed by ElevenLabs Scribe and compared with its script; garbled or hesitant clips were made again. The levels were then evened out (the same loudness for both voices, a short silence before and after).
 
 ## La Salle de Gym: the verb trainer (`verbes/`)
 

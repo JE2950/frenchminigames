@@ -42,10 +42,11 @@ window.MODAUX = (() => {
   // ne … pas wraps the first verb: je ne peux pas, je n'aime pas
   const neg = (p, f) => (p === 'je' ? 'je ' : p + ' ') + (vowel(f) ? "n'" : 'ne ') + f + ' pas';
   const he = p => PI[p] === 2;
-  const doThey = p => he(p) ? 'does' : 'do';
+  // on means 'we' here, so it takes the English we-form: we have to, we don't want to
+  const doThey = p => he(p) && p !== 'on' ? 'does' : 'do';
   function english(verb, p, act, negative) {
     const S = cap(PEN[p]).replace(' (all)', '');
-    const s3 = he(p);
+    const s3 = he(p) && p !== 'on';
     switch (verb) {
       case 'pouvoir': return `${S} ${negative ? "can't" : 'can'} ${act.en}`;
       case 'vouloir': return negative ? `${S} ${doThey(p)}n't want to ${act.en}` : `${S} want${s3 ? 's' : ''} to ${act.en}`;

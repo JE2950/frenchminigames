@@ -128,6 +128,9 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
 .hint{font-size:14px;margin-top:8px}
 .score{font-weight:800}
 .hidden{display:none!important}
+.say{cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:800 18px Lexend,sans-serif;padding:10px 16px;border:3px solid #000;background:#ffd84a;box-shadow:inset 2px 2px 0 #fff3b0,inset -2px -3px 0 #b8961a;color:#2a2a2a;touch-action:manipulation}
+.say.slow{background:#cfe3ff;box-shadow:inset 2px 2px 0 #fff,inset -2px -3px 0 #7f9fc8;font-size:16px}
+.say.playing{animation:sayPulse .45s infinite alternate}@keyframes sayPulse{to{transform:scale(1.05)}}
 @media(max-width:640px){.panel,.gui{padding:14px}.slot{min-width:84px;font-size:19px}}
 @media print{body{background:#fff}body::before,.top,.filters,#gym-root,.no-print{display:none!important}}
 </style>
@@ -135,6 +138,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
 <body>
 <header class="top"><div class="bar">
   <a class="mc-btn" href="../index.html">◀ Les Mini-Jeux</a>
+  <a class="mc-btn" href="../ecoute/index.html#verbes">🎧 Écoute !</a>
   <h1><span id="logo"></span><span>La Salle de Gym<small>LES VERBES AU PRÉSENT · FRENCH VERBS IN THE PRESENT TENSE</small></span></h1>
   <nav class="tabs" id="tabs">
     <button class="mc-btn on" data-view="sort">Trier</button><button class="mc-btn" data-view="build">Construire</button><button class="mc-btn" data-view="gym">La Gym</button><button class="mc-btn" data-view="ws">Fiches</button>
@@ -158,6 +162,7 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
 <script src="data.js"></script>
 <script src="gym.js"></script>
 <script src="worksheet.js"></script>
+<script src="../ecoute/bank.js"></script>
 <script>
 {
 const D = VERBES, $ = s => document.querySelector(s), G = D.GROUPS;
@@ -354,6 +359,38 @@ const PRO = {
   WHY: { je: 'je = I (j’ before a vowel).', tu: 'tu = you, to one person you know well.', il: 'il = he, or it for a masculine noun.', elle: 'elle = she, or it for a feminine noun.', on: 'on = we (in everyday speech) or people; it takes the il form.',
     nous: 'nous = we.', vous: 'vous = you, to more than one person or to be polite.', ils: 'ils = they, for boys or a mixed group.', elles: 'elles = they, for girls only.' },
 };
+// ── listening: the verb clips from Écoute ! (Chloé and Antoine, ElevenLabs) ──
+const EC = window.ECOUTE && ECOUTE.units.find(u => u.id === 'verbes');
+const ecSet = id => (EC ? EC.sets.find(s => s.id === id).items : []);
+let sayAudio = null;
+function sayPlay(btn) {
+  try { if (sayAudio) sayAudio.pause(); } catch (e) {}
+  const a = new Audio(btn.dataset.src); a.playbackRate = btn.classList.contains('slow') ? 0.7 : 1; a.preservesPitch = true;
+  sayAudio = a; btn.classList.add('playing'); a.onended = a.onerror = () => btn.classList.remove('playing'); a.play().catch(() => btn.classList.remove('playing'));
+}
+const sayBtns = it => { const v = pick(it.voices || ['c']), src = `../ecoute/audio/verbes/${it.id}-${v}.mp3`;
+  return `<span class="flex flex-wrap gap-2"><button type="button" class="say" data-src="${src}" data-auto="1">🔊 Listen</button><button type="button" class="say slow" data-src="${src}">🐢 Slowly</button></span>`; };
+document.addEventListener('click', e => { const b = e.target.closest('.say'); if (b) { e.preventDefault(); e.stopPropagation(); sayPlay(b); } }, true);
+// play each new clip as soon as its round appears
+new MutationObserver(() => { const b = document.querySelector('#gym-root .say[data-auto="1"]'); if (b) { b.dataset.auto = '0'; sayPlay(b); } }).observe(document.body, { childList: true, subtree: true });
+const inPool = it => pool().some(v => v.inf === (it.inf || it.fr));
+const EC_ACTS = !EC ? [] : [
+  { id: 'ec-inf', group: 'Écoute', icon: '🎧', title: 'Which verb did you hear?', desc: 'Listen to the infinitive and choose its meaning.',
+    make() { const items = ecSet('inf').filter(inPool); return { type: 'mcq', rounds: rounds(N, () => { const it = pick(items); if (!it) return null; const wrong = shuffle([...new Set(ecSet('inf').filter(x => x.en !== it.en).map(x => x.en))]).slice(0, 3);
+      return { key: it.id, prompt: sayBtns(it), sub: 'Listen, then choose the meaning', options: shuffle([it.en, ...wrong]), answer: it.en, explain: `You heard ${it.fr} = ${it.en}.` }; }) }; } },
+  { id: 'ec-dictee', group: 'Écoute', icon: '✍️', title: 'Dictée: infinitives', desc: 'Listen and type the French verb.',
+    make() { const items = ecSet('inf').filter(inPool); return { type: 'typed', rounds: rounds(N, () => { const it = pick(items); if (!it) return null;
+      return { key: it.id, prompt: sayBtns(it), sub: 'Type the verb you hear', answers: [it.fr], show: it.fr, latin: true, explain: `${it.fr} = ${it.en}.` }; }) }; } },
+  { id: 'ec-sp', group: 'Écoute', icon: '👥', title: 'One or more than one?', desc: 'il finit or ils finissent? Listen to the verb and decide.',
+    make() { const items = ecSet('sp'); return { type: 'mcq', rounds: rounds(N, () => { const it = pick(items); const right = it.cls === 'sing' ? 'one person (il / elle)' : 'more than one (ils / elles)';
+      return { key: it.id, prompt: sayBtns(it), sub: 'Listen to the verb: does it sound different?', options: ['one person (il / elle)', 'more than one (ils / elles)'], answer: right, explain: `You heard ${it.fr} = ${it.en}.` }; }) }; } },
+  { id: 'ec-who', group: 'Écoute', icon: '🗣️', title: 'Who is it?', desc: 'nous mangeons, vous faites, j’habite: which pronoun did you hear?',
+    make() { const items = ecSet('forms'), lab = { je: 'je / j’', tu: 'tu', nous: 'nous', vous: 'vous' }; return { type: 'mcq', rounds: rounds(N, () => { const it = pick(items);
+      return { key: it.id, prompt: sayBtns(it), sub: 'Which pronoun did you hear?', options: Object.values(lab), answer: lab[it.cls], latinOptions: true, explain: `You heard ${it.fr} = ${it.en}.` }; }) }; } },
+  { id: 'ec-mean', group: 'Écoute', icon: '💡', title: 'What does it mean?', desc: 'Listen to a verb form and choose the English.',
+    make() { const items = [...ecSet('sp'), ...ecSet('forms')]; return { type: 'mcq', rounds: rounds(N, () => { const it = pick(items); const wrong = shuffle([...new Set(items.filter(x => x.en !== it.en).map(x => x.en))]).slice(0, 3);
+      return { key: it.id, prompt: sayBtns(it), sub: 'Listen, then choose the English', options: shuffle([it.en, ...wrong]), answer: it.en, explain: `You heard ${it.fr}.` }; }) }; } },
+];
 const ACTS = [
   { id: 'conjugate', group: 'Verb forms', icon: spr('pencil'), title: 'Conjugate', desc: 'Type the French for the verb and person shown.',
     make() { return { type: 'typed', rounds: rounds(N, () => { const x = target(); if (!x) return null;
@@ -439,6 +476,7 @@ const ACTS = [
   { id: 'pro-type', group: 'Les pronoms', icon: spr('pencil'), title: 'Type the pronoun', desc: 'Read the English and type the French pronoun.',
     make() { return { type: 'typed', rounds: rounds(N, () => { const [en, fr, also] = pick(PRO.EN);
       return { key: en, prompt: `“${en}”`, sub: 'Type the subject pronoun', answers: [fr, ...(fr === 'nous' ? also : [])], show: fr, latin: true, explain: PRO.WHY[fr] }; }) }; } },
+  ...EC_ACTS,
   { id: 'robot', img: 'gym/robot.jpg', group: 'Spelling', icon: '🤖', title: 'Beat the Robot', desc: 'Put the vowels back before the robot finishes.',
     make() { return { type: 'robot', rounds: rounds(N, () => { const x = target((v, p, f) => plain(f) && f.length >= 4); if (!x) return null;
       return { key: x.f, prompt: engQ(x.v, x.p), sub: `${dict(x.v)} · ${D.PRON[x.p]}`, answer: x.f }; }) }; } },
@@ -457,7 +495,7 @@ const WS_EXTRA = [{ id: 'ws-sort', group: 'Sorting', icon: '🗂️', title: 'So
   make() { const groups = poolGroups(); if (groups.length < 2) return { error: 'Choose at least two verb groups.' };
     const per = Math.max(2, Math.ceil(16 / groups.length)), vs = groups.flatMap(g => shuffle(pool().filter(v => v.g === g)).slice(0, per));
     return { type: 'sort', rounds: [{ columns: groups.map(k => G[k].name), words: vs.map(v => ({ word: v.inf, col: G[v.g].name })) }] }; } }];
-const wsActs = ACTS.filter(a => !['boxing', 'inf-boxing'].includes(a.id)).map(a => a.id === 'robot' ? { ...a, printTitle: 'Missing vowels', printDesc: 'Put the vowels back into each form.' } : a.id === 'inf-robot' ? { ...a, printTitle: 'Missing vowels: infinitives', printDesc: 'Put the vowels back into each verb.' } : a);
+const wsActs = ACTS.filter(a => !['boxing', 'inf-boxing'].includes(a.id) && a.group !== 'Écoute').map(a => a.id === 'robot' ? { ...a, printTitle: 'Missing vowels', printDesc: 'Put the vowels back into each form.' } : a.id === 'inf-robot' ? { ...a, printTitle: 'Missing vowels: infinitives', printDesc: 'Put the vowels back into each verb.' } : a);
 Worksheet.init({ root: 'ws-root', appName: 'La Salle de Gym', langName: 'French', icon: 'data:image/svg+xml,' + encodeURIComponent(spr('dumbbell').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')), activities: wsActs, extra: WS_EXTRA,
   summary: () => `French verbs, present tense · ${S.only ? S.only.join(', ') : S.groups.map(k => G[k].name).join(', ')} · ${S.persons.length === 6 ? 'all persons' : S.persons.map(p => D.PRON[p]).join(', ')}` });
 

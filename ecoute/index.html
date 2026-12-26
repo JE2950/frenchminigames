@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Écoute ! · French listening games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Écoute !: listening games for every unit of Les Mini-Jeux, in the same block style */
+:root{--gui:#c6c6c6;--ink:#2a2a2a;--muted:#4a4a4a;--ok:#3d8a3d;--bad:#9c3a32;--gold:#ffd84a;--blue:#2f6fd6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Lexend,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:#3f6e2e repeating-linear-gradient(90deg,#4b7d36 0 48px,#3f6e2e 48px 50px,#55883e 50px 96px,#3f6e2e 96px 98px);background-attachment:fixed}
+button,input{font-family:inherit}
+.p8{shape-rendering:crispEdges}
+.top{background:repeating-linear-gradient(90deg,#2f6fd6 0 40px,#f4efe4 40px 80px,#d33a2c 80px 120px);border-bottom:6px solid #1b1b1b;padding:12px 16px 10px}
+.bar{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.bar h1{margin:0;flex:1;min-width:240px;font-size:clamp(20px,3vw,30px);font-weight:800;color:#fff;background:#1b1b1bdd;border:3px solid #000;padding:6px 14px;display:flex;align-items:center;gap:12px}
+.bar h1 svg{width:40px;height:40px;flex:none}
+.bar h1 small{display:block;font-size:.42em;letter-spacing:.08em;color:var(--gold);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+.mc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:700;font-size:15px;color:#fff;text-shadow:1px 1px 0 #3a3a3a;text-decoration:none;
+  background:#7d7d7d;border:2px solid #000;padding:9px 16px;box-shadow:inset 2px 2px 0 #b8b8b8,inset -2px -3px 0 #4a4a4a;touch-action:manipulation}
+.mc-btn:hover{background:#8f8f8f}.mc-btn:active{transform:translateY(2px)}
+.mc-btn.go,.mc-btn.on{background:#4f8a3f;box-shadow:inset 2px 2px 0 #7cc06a,inset -2px -3px 0 #2c5a22}
+.mc-btn.dark{background:#3a3a3a;box-shadow:inset 2px 2px 0 #666,inset -2px -3px 0 #111}
+.mc-btn:disabled{opacity:.5;cursor:default}
+.gui{background:var(--gui);border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;padding:16px 18px;margin-bottom:14px}
+.gui h2{margin:0 0 4px;font-size:22px;font-weight:800}
+.muted{color:var(--muted)}
+.label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#3a3a3a}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.row+.row{margin-top:10px}
+.pill{cursor:pointer;font-weight:700;font-size:13px;color:#fff;text-shadow:1px 1px 0 #333;background:#7d7d7d;border:2px solid #000;padding:6px 12px;box-shadow:inset 2px 2px 0 #b8b8b8,inset -2px -2px 0 #4a4a4a;touch-action:manipulation}
+.pill.on{background:var(--c,#4f8a3f);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(0,0,0,.35)}
+.pill small{font-weight:400;opacity:.85}
+/* unit and game cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{cursor:pointer;text-align:left;background:var(--gui);border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555;padding:14px;display:flex;gap:12px;align-items:flex-start;color:var(--ink);touch-action:manipulation}
+.card:hover{background:#d4d4d4;transform:translateY(-2px)}
+.card .ic{flex:none;width:52px;height:52px;border:2px solid #000;background:#cfe3ff;display:flex;align-items:center;justify-content:center;font-size:28px}
+.card .ic svg{width:40px;height:40px}
+.card b{display:block;font-size:17px}.card span{font-size:13px;color:#3a3a3a}
+.section-title{color:#fff;text-shadow:2px 2px 0 #000;font-weight:800;margin:18px 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+/* the game */
+.stage-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border:2px solid #000;padding:5px 10px;font-size:13px}.stat b{font-size:15px}
+.listen{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0}
+.play{cursor:pointer;width:96px;height:96px;border:3px solid #000;background:var(--gold);box-shadow:inset 3px 3px 0 #fff3b0,inset -3px -4px 0 #b8961a;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.play svg{width:56px;height:56px}
+.play.playing{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
+.slow{width:64px;height:64px;font-size:30px;background:#cfe3ff;box-shadow:inset 3px 3px 0 #fff,inset -3px -4px 0 #7f9fc8}
+.who{font-size:13px;color:#3a3a3a}
+.prompt{font-size:clamp(18px,2.6vw,24px);font-weight:700;margin:6px 0 12px}
+.prompt .gap{display:inline-block;min-width:80px;border-bottom:4px solid #7a2418;margin:0 4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid #000;box-shadow:inset -2px -3px 0 #aaa;padding:12px 14px;font-size:17px;font-weight:700;color:var(--ink);touch-action:manipulation;min-height:58px}
+.opt:hover:not(:disabled){background:#fffbe8}
+.opt .key{flex:none;width:26px;height:26px;background:#7d7d7d;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #000}
+.opt.right{background:#bfe8b4}.opt.wrong{background:#f0b9b2}
+.opt.pic{flex-direction:column;justify-content:center;min-height:130px}
+.opt.pic img,.opt.pic svg{width:84px;height:84px;image-rendering:pixelated}
+.opt.pic .key{align-self:flex-start}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bin{cursor:pointer;min-height:90px;padding:12px;color:#fff;text-shadow:1px 1px 0 #000;font-size:18px;font-weight:800;border:3px solid #000;background:var(--c);box-shadow:inset 3px 3px 0 rgba(255,255,255,.35),inset -3px -3px 0 rgba(0,0,0,.35);touch-action:manipulation}
+.bin.right{outline:5px solid #bfe8b4}.bin.wrong{outline:5px solid #f0b9b2}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf .bin{min-height:80px;font-size:22px}
+.type{display:flex;flex-wrap:wrap;gap:8px}
+.type input{flex:1 1 280px;border:3px solid #000;padding:12px 14px;font-size:19px;font-weight:700;outline:none;background:#fff}
+.type input:focus{box-shadow:0 0 0 3px var(--gold)}
+.accents{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.accents button{min-width:44px;min-height:40px;font-size:18px;font-weight:700;background:#fff;border:2px solid #000;cursor:pointer}
+.fb{margin-top:12px;border:2px solid #000;padding:10px 14px;font-size:16px;line-height:1.45;font-weight:600}
+.fb.ok{background:#bfe8b4}.fb.bad{background:#f0b9b2}.fb.info{background:#fff1b8}
+.fb .fr{color:#7a2418;font-weight:800}
+.words span{padding:0 2px}.words .w-ok{background:#bfe8b4}.words .w-bad{background:#f0b9b2;text-decoration:line-through}
+.timer{height:14px;border:2px solid #000;background:#fff;margin:8px 0}
+.timer div{height:100%;background:var(--ok);transition:width .25s linear}
+.lines{display:grid;gap:8px;margin:12px 0}
+.line{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #000;padding:8px 10px}
+.line.now{box-shadow:0 0 0 3px var(--gold)}
+.line .sp{flex:none;width:34px;height:34px;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.line .tx{flex:1}.line .tx i{display:block;font-size:13px;color:#555}
+.line .tx.hide{filter:blur(6px);user-select:none}
+.mini{cursor:pointer;border:2px solid #000;background:var(--gold);width:40px;height:36px;font-size:18px}
+.end{text-align:center;padding:10px 0}
+.end .stars{font-size:44px;letter-spacing:6px}
+.hidden{display:none!important}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+@media(max-width:640px){.gui{padding:12px}.play{width:80px;height:80px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="mc-btn" href="../index.html">◀ Les Mini-Jeux</a>
+  <h1><span id="logo"></span><span>Écoute !<small>LISTENING GAMES · JEUX D’ÉCOUTE</small></span></h1>
+  <button class="mc-btn hidden" id="toUnits">All units</button>
+</div></header>
+<main id="app"></main>
+<script src="bank.js"></script>
+<script src="../modaux/data.js"></script>
+<script>
+{
+const B = window.ECOUTE, M = window.MODAUX, $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+// pixel icons, as in the other games
+const PAL = { k: '#1b1b1b', w: '#ffffff', y: '#f5c518', o: '#e8a24a', l: '#2f6fd6', r: '#d33a2c', g: '#3fa33a', x: '#9e9e9e', s: '#cfe3ff' };
+const ICONS = {
+  ear: ['...kkkk...', '..kooook..', '.kooyyook.', '.koy..yok.', '.koy...ok.', '.kook..ok.', '..kook.ok.', '...kookok.', '....koook.', '.....kkk..'],
+  play: ['..........', '..k.......', '..kk......', '..kyk.....', '..kyyk....', '..kyyyk...', '..kyyk....', '..kyk.....', '..kk......', '..k.......'],
+  speaker: ['..........', '.....k....', '....kk..k.', 'kkkkxk.k..', 'kxxxxk..k.', 'kxxxxk..k.', 'kkkkxk.k..', '....kk..k.', '.....k....', '..........'],
+};
+const spr = k => { let r = ''; ICONS[k].forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`; })); return `<svg class="p8" viewBox="0 0 10 10" aria-hidden="true">${r}</svg>`; };
+$('#logo').innerHTML = spr('ear');
+
+// ── settings, kept on this device ──
+const S = { voice: 'both', accents: 'relaxed', sets: {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem('fmg-ecoute')) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem('fmg-ecoute', JSON.stringify(S)); } catch (e) {} };
+
+// ── audio ──
+let cur = null;
+const fileOf = (u, item, v) => `audio/${u.id}/${item.id}${item.voices ? '-' + v : ''}.mp3`;
+const voiceFor = item => { const vs = item.voices || ['c']; if (vs.length === 1) return vs[0]; return S.voice === 'both' ? pick(vs) : S.voice; };
+function play(src, rate = 1, btn) {
+  try { if (cur) { cur.pause(); cur.onended = null; } } catch (e) {}
+  const a = new Audio(src); a.playbackRate = rate; a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true;
+  cur = a; if (btn) { btn.classList.add('playing'); a.onended = a.onerror = () => btn.classList.remove('playing'); }
+  return a.play().catch(() => { if (btn) btn.classList.remove('playing'); });
+}
+let AC; function beep(ok) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; (ok ? [660, 990] : [180]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.value = .03; o.connect(g).connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + (ok ? .12 : .25)); }); } catch (e) {} }
+
+// ── answers: relaxed or strict about accents ──
+const loose = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' -]/g, ' ').replace(/\s+/g, ' ').trim();
+const tight = s => String(s).normalize('NFC').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9àâäçéèêëîïôöùûüÿœæ' -]/g, ' ').replace(/\s+/g, ' ').trim();
+const norm = s => S.accents === 'strict' ? tight(s) : loose(s);
+
+// ── pictures ──
+const PIC = { ville: p => `<img src="../ville/img/${p}.png" alt="">`, parc: p => M.spr(p) };
+const picOf = (u, item) => item.pic && PIC[u.id] ? PIC[u.id](item.pic) : '';
+
+// ── the units page ──
+const UNIT_ICON = { louvre: '🖼️', ecole: '🏫', eiffel: '🗼', parc: '🎡', ville: '🏘️', verbes: '🏋️' };
+function units() {
+  $('#toUnits').classList.add('hidden');
+  app.innerHTML = `<div class="gui"><h2>Choose a topic</h2><p class="muted">Each topic has listening games with two native French voices, Chloé and Antoine. Press 🐢 to hear it slowly.</p></div>
+    <div class="cards">${B.units.map(u => `<button class="card" data-unit="${u.id}"><div class="ic">${UNIT_ICON[u.id] || '🎧'}</div><div><b>${esc(u.title)}</b><span>${esc(u.en)}</span></div></button>`).join('')}</div>`;
+}
+
+// ── a unit: pick the parts, then a game ──
+const GAMES = {
+  choose: { icon: '🎧', title: 'Écoute et choisis', desc: 'Listen and choose what it means.' },
+  pic: { icon: '🖼️', title: 'Les images', desc: 'Listen and tap the right picture.' },
+  classify: { icon: '🗂️', title: 'Trie !', desc: 'Listen and tap the right box.' },
+  gap: { icon: '🧩', title: 'Le mot qui manque', desc: 'Listen and choose the missing word.' },
+  tf: { icon: '✅', title: 'Vrai ou faux ?', desc: 'Listen. Does the English match?' },
+  dictee: { icon: '✍️', title: 'Dictée', desc: 'Listen and type what you hear.' },
+  speed: { icon: '⚡', title: 'Contre la montre', desc: '60 seconds. How many can you get?' },
+};
+let U = null;
+const chosenSets = () => { const on = S.sets[U.id]; const list = U.sets.filter(s => !on || on.includes(s.id)); return list.length ? list : U.sets; };
+const setsFor = g => chosenSets().filter(s => s.games.includes(g));
+function unitPage(id) {
+  U = B.units.find(u => u.id === id); if (!U) return units();
+  $('#toUnits').classList.remove('hidden');
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  const sets = chosenSets(), games = Object.keys(GAMES).filter(g => sets.some(s => s.games.includes(g)));
+  app.innerHTML = `<div class="gui"><h2>${UNIT_ICON[U.id] || ''} ${esc(U.title)}</h2><p class="muted">${esc(U.en)}</p>
+      <div class="row"><span class="label">Parts</span>${U.sets.map(s => `<button class="pill${sets.includes(s) ? ' on' : ''}" data-set="${s.id}" title="${esc(s.en)}">${esc(s.name)} <small>${s.items.length}</small></button>`).join('')}</div>
+      <div class="row"><span class="label">Voice</span>${[['both', 'Chloé and Antoine'], ['c', 'Chloé'], ['a', 'Antoine']].map(([k, n]) => `<button class="pill${S.voice === k ? ' on' : ''}" style="--c:#2f6fd6" data-voice="${k}">${n}</button>`).join('')}
+        <span class="label" style="margin-left:10px">Accents in Dictée</span>${[['relaxed', 'Relaxed'], ['strict', 'Strict']].map(([k, n]) => `<button class="pill${S.accents === k ? ' on' : ''}" style="--c:${k === 'strict' ? '#d33a2c' : '#4f8a3f'}" data-acc="${k}">${n}</button>`).join('')}</div>
+      ${U.link ? `<div class="row"><a class="mc-btn" href="${U.link}">◀ Back to the ${esc(U.title)} activities</a></div>` : ''}</div>
+    <div class="section-title">Games</div>
+    <div class="cards">${games.map(g => `<button class="card" data-game="${g}"><div class="ic">${GAMES[g].icon}</div><div><b>${GAMES[g].title}</b><span>${GAMES[g].desc}</span></div></button>`).join('')}</div>
+    ${U.dialogues.length ? `<div class="section-title">Dialogues</div><div class="cards">${U.dialogues.map(d => `<button class="card" data-dlg="${d.id}"><div class="ic">💬</div><div><b>${esc(d.title)}</b><span>${esc(d.en)}</span></div></button>`).join('')}</div>` : ''}`;
+}
+
+// ── one game: ten rounds (or 60 seconds) ──
+let G = null;
+function start(game) {
+  G = { game, n: 0, total: game === 'speed' ? 999 : 10, score: 0, tries: 0, used: new Set(), endAt: 0 };
+  if (game === 'speed') G.endAt = Date.now() + 60000;
+  next();
+}
+function draw(inner) {
+  app.innerHTML = `<div class="gui"><div class="stage-head"><h2>${GAMES[G.game] ? GAMES[G.game].icon + ' ' + GAMES[G.game].title : '💬 ' + esc(G.title)}</h2>
+      <div class="stats">${G.game === 'speed' ? `<div class="stat">Time <b id="tleft">60</b></div>` : `<div class="stat">Round <b>${Math.min(G.n, G.total)} / ${G.total}</b></div>`}<div class="stat">Score <b>${G.score}</b></div>
+      <button class="mc-btn" data-back>All games</button></div></div>${G.game === 'speed' ? '<div class="timer"><div id="tbar" style="width:100%"></div></div>' : ''}<div id="round">${inner}</div></div>`;
+}
+const listenBox = (who = true) => `<div class="listen"><button class="play" id="play" aria-label="Play">${spr('play')}</button><button class="play slow" id="slow" aria-label="Play slowly">🐢</button>
+  ${who ? `<span class="who" id="who"></span>` : ''}</div>`;
+function pickItem(sets, ok = () => true) {
+  for (let i = 0; i < 80; i++) { const s = pick(sets), it = pick(s.items); if (!ok(it, s)) continue; if (G.used.has(it.id) && i < 60) continue; G.used.add(it.id); return { s, it }; }
+  return null;
+}
+function next() {
+  if (G.game !== 'speed' && G.n >= G.total) return finish();
+  if (G.game === 'speed' && Date.now() >= G.endAt) return finish();
+  G.n++; G.first = true;
+  const fn = { choose: rChoose, pic: rPic, classify: rClassify, gap: rGap, tf: rTF, dictee: rDictee, speed: rChoose }[G.game];
+  if (!fn()) { G.n--; return finish(true); }
+}
+function arm(it) {
+  G.cur = { it, v: voiceFor(it) };
+  const src = fileOf(U, it, G.cur.v);
+  $('#play').onclick = () => play(src, 1, $('#play'));
+  $('#slow').onclick = () => play(src, 0.7, $('#slow'));
+  if ($('#who')) $('#who').textContent = `${B.voices[G.cur.v]} is speaking`;
+  play(src, 1, $('#play'));
+}
+function mark(ok, fbHtml, after = 1100) {
+  if (ok && G.first) G.score++;
+  G.first = false; beep(ok);
+  const fb = $('#fb'); if (fb) { fb.className = 'fb ' + (ok ? 'ok' : 'bad'); fb.innerHTML = fbHtml; fb.classList.remove('hidden'); }
+  if (G.game === 'speed') { $('#round').querySelectorAll('button.opt').forEach(b => b.disabled = true); setTimeout(next, ok ? 450 : 1300); return; }
+  if (ok) { $('#round').querySelectorAll('.opt,.bin').forEach(b => b.disabled = true); setTimeout(next, after); }
+}
+const said = it => `<span class="fr">${esc(it.fr)}</span> = ${esc(it.en)}`;
+function optsHtml(opts, cls = '', vals = []) { return `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}"${vals[i] ? ` data-v="${esc(vals[i])}"` : ''}><span class="key">${i + 1}</span>${o}</button>`).join('')}</div>`; }
+function wireOpts(opts, right, explain) {
+  $('#round').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === right;
+    b.classList.add(ok ? 'right' : 'wrong'); if (!ok) { b.disabled = true; b.classList.add('shake'); }
+    if (G.game === 'speed' && !ok) $('#round').querySelector(`.opt[data-i="${right}"]`).classList.add('right');
+    mark(ok, (ok ? '<b>Bravo !</b> ' : '<b>Not quite.</b> Listen again. ') + (ok || G.game === 'speed' ? explain : ''));
+  });
+}
+// choose: what does it mean?
+function rChoose() {
+  const sets = setsFor(G.game === 'speed' ? 'speed' : 'choose'); const r = pickItem(sets); if (!r) return false;
+  const others = shuffle([...new Set(r.s.items.filter(x => x.en !== r.it.en).map(x => x.en))]).slice(0, G.game === 'speed' ? 2 : 3);
+  const opts = shuffle([r.it.en, ...others]);
+  draw(`${listenBox()}<div class="prompt">What does it mean?</div>${optsHtml(opts.map(esc))}<div class="fb hidden" id="fb"></div>`);
+  wireOpts(opts, opts.indexOf(r.it.en), said(r.it)); arm(r.it); if (G.game === 'speed') tick(); return true;
+}
+// pictures
+function rPic() {
+  const r = pickItem(setsFor('pic'), it => !!it.pic); if (!r) return false;
+  const pool = [...new Map(r.s.items.filter(x => x.pic && x.pic !== r.it.pic).map(x => [x.pic, x])).values()];
+  const opts = shuffle([r.it, ...shuffle(pool).slice(0, 3)]);
+  draw(`${listenBox()}<div class="prompt">Tap the picture.</div>${optsHtml(opts.map(x => picOf(U, x)), 'pic', opts.map(x => x.pic))}<div class="fb hidden" id="fb"></div>`);
+  wireOpts(opts, opts.indexOf(r.it), said(r.it)); arm(r.it); return true;
+}
+// classify into boxes
+const BIN_C = ['#2f6fd6', '#d33a2c', '#3fa33a', '#8b5bd6', '#e8a24a'];
+function rClassify() {
+  const r = pickItem(setsFor('classify'), (it, s) => s.classes && s.classes[it.cls]); if (!r) return false;
+  const keys = Object.keys(r.s.classes).filter(k => r.s.items.some(x => x.cls === k));
+  draw(`${listenBox()}<div class="prompt">${esc(r.s.name)}: which box?</div><div class="bins">${keys.map((k, i) => `<button class="bin opt" style="--c:${BIN_C[i % 5]}" data-i="${i}">${esc(r.s.classes[k])}</button>`).join('')}</div><div class="fb hidden" id="fb"></div>`);
+  wireOpts(keys, keys.indexOf(r.it.cls), said(r.it)); arm(r.it); return true;
+}
+// the missing word
+function gapped(fr, gap) {
+  const i = fr.indexOf(gap); if (i < 0) return null;
+  return esc(fr.slice(0, i)) + '<span class="gap">&nbsp;</span>' + esc(fr.slice(i + gap.length));
+}
+function rGap() {
+  const r = pickItem(setsFor('gap'), it => it.gap && it.fr.includes(it.gap)); if (!r) return false;
+  const others = shuffle([...new Set(r.s.items.map(x => x.gap).filter(g => g && g !== r.it.gap && r.it.fr.replace(r.it.gap, g) !== r.it.fr))]).slice(0, 3);
+  const opts = shuffle([r.it.gap, ...others]);
+  draw(`${listenBox()}<div class="prompt">${gapped(r.it.fr, r.it.gap)}</div>${optsHtml(opts.map(esc))}<div class="fb hidden" id="fb"></div>`);
+  wireOpts(opts, opts.indexOf(r.it.gap), said(r.it)); arm(r.it); return true;
+}
+// true or false
+function rTF() {
+  const r = pickItem(setsFor('tf')); if (!r) return false;
+  const truth = Math.random() < .5, other = pick(r.s.items.filter(x => x.en !== r.it.en));
+  const shown = truth || !other ? r.it.en : other.en, isTrue = shown === r.it.en;
+  draw(`${listenBox()}<div class="prompt">“${esc(shown)}”</div><div class="tf"><button class="bin opt" style="--c:#3fa33a" data-i="0">✓ Vrai</button><button class="bin opt" style="--c:#d33a2c" data-i="1">✗ Faux</button></div><div class="fb hidden" id="fb"></div>`);
+  $('#round').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = (+b.dataset.i === 0) === isTrue; b.classList.add(ok ? 'right' : 'wrong');
+    $('#round').querySelectorAll('.opt').forEach(x => x.disabled = true);
+    G.first = true; mark(ok, `${ok ? '<b>Bravo !</b>' : `<b>Not quite.</b> It was ${isTrue ? 'true' : 'false'}.`} ${said(r.it)}`);
+    if (!ok) setTimeout(next, 2200);
+  });
+  arm(r.it); return true;
+}
+// dictation, with accent buttons
+function rDictee() {
+  const r = pickItem(setsFor('dictee'), it => it.fr.split(' ').length <= 9); if (!r) return false;
+  draw(`${listenBox()}<div class="prompt">Type what you hear.</div><form class="type" id="tform"><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="écris en français"><button class="mc-btn go">Check ✓</button><button type="button" class="mc-btn" id="reveal">Show me</button></form>
+    <div class="accents">${['é', 'è', 'ê', 'à', 'â', 'ç', 'î', 'ô', 'û', 'ù', 'œ', '’'].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div><div class="fb hidden" id="fb"></div>`);
+  const inp = $('#tin');
+  $('#round').querySelectorAll('[data-k]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const a = inp.selectionStart ?? inp.value.length; inp.value = inp.value.slice(0, a) + b.dataset.k + inp.value.slice(inp.selectionEnd ?? a); inp.focus(); inp.setSelectionRange(a + 1, a + 1); }; });
+  const target = r.it.fr;
+  $('#tform').onsubmit = e => {
+    e.preventDefault(); if (!inp.value.trim()) return;
+    const ok = norm(inp.value) === norm(target);
+    if (ok) { inp.disabled = true; mark(true, `<b>Bravo !</b> ${said(r.it)}`); return; }
+    const want = norm(target).split(' '), got = norm(inp.value).split(' ');
+    const words = target.replace(/[.!?]/g, '').split(' ').map((w, i) => `<span class="${got.includes(want[i]) ? 'w-ok' : 'w-bad'}">${esc(w)}</span>`).join(' ');
+    const slip = S.accents === 'strict' && loose(inp.value) === loose(target);
+    G.first = false; beep(false);
+    const fb = $('#fb'); fb.className = 'fb bad'; fb.innerHTML = slip ? '<b>Check the accents.</b> Everything else is right.' : `<b>Not quite.</b> Green words are right. <div class="words" style="margin-top:6px">${words}</div>`;
+  };
+  $('#reveal').onclick = () => { G.first = false; inp.value = target; inp.disabled = true; const fb = $('#fb'); fb.className = 'fb info'; fb.innerHTML = `${said(r.it)} <button class="mc-btn go" id="nx" style="margin-left:8px">Next ▶</button>`; $('#nx').onclick = next; };
+  arm(r.it); if (window.matchMedia('(pointer: fine)').matches) inp.focus(); return true;
+}
+let tickT = null;
+function tick() {
+  clearInterval(tickT);
+  tickT = setInterval(() => { const left = Math.max(0, G.endAt - Date.now()); if ($('#tleft')) $('#tleft').textContent = Math.ceil(left / 1000); if ($('#tbar')) $('#tbar').style.width = (left / 600) + '%'; if (!left) { clearInterval(tickT); finish(); } }, 250);
+}
+function finish(empty) {
+  clearInterval(tickT);
+  try { if (cur) cur.pause(); } catch (e) {}
+  const total = G.game === 'speed' ? G.n : G.total, p = total ? G.score / total : 0;
+  const stars = G.game === 'speed' ? (G.score >= 20 ? 3 : G.score >= 12 ? 2 : G.score >= 6 ? 1 : 0) : p >= .9 ? 3 : p >= .7 ? 2 : p >= .4 ? 1 : 0;
+  app.innerHTML = `<div class="gui end"><h2>${empty ? 'Nothing to play' : ['Courage !', 'Pas mal !', 'Très bien !', 'Formidable !'][stars]}</h2>
+    ${empty ? '<p>Choose more parts for this game.</p>' : `<div class="stars">${'⭐'.repeat(stars)}${'▫️'.repeat(3 - stars)}</div><p><b>${G.score}</b> ${G.game === 'speed' ? 'right in 60 seconds' : `out of ${G.total} right first time`}.</p>`}
+    <div class="row" style="justify-content:center"><button class="mc-btn go" data-again>Play again</button><button class="mc-btn" data-back>All games</button></div></div>`;
+}
+
+// ── dialogues: listen to the whole conversation, then answer ──
+function dialogue(id) {
+  const d = U.dialogues.find(x => x.id === id); let hide = true, qi = 0;
+  G = { game: 'dlg', title: d.title, n: 0, total: d.qs.length, score: 0, used: new Set() };
+  const qs = d.qs.map(q => { const o = shuffle([q.right, ...q.wrong]); return { q: q.q, o, right: o.indexOf(q.right) }; });
+  const C = { c: '#d33a2c', a: '#2f6fd6' };
+  function render() {
+    draw(`<p class="muted">${esc(d.en)}. Listen to the whole conversation, then answer the questions. You can play any line again.</p>
+      <div class="row"><button class="mc-btn go" id="all">▶ Play the conversation</button><button class="mc-btn" id="tog">${hide ? 'Show the words' : 'Hide the words'}</button></div>
+      <div class="lines">${d.lines.map((l, i) => `<div class="line" id="ln${i}"><div class="sp" style="background:${C[l.voice]}">${B.voices[l.voice][0]}</div><div class="tx${hide ? ' hide' : ''}">${esc(l.fr)}<i>${esc(l.en)}</i></div><button class="mini" data-line="${i}" aria-label="Play line">🔊</button></div>`).join('')}</div>
+      <div id="qbox"></div>`);
+    $('#all').onclick = async () => { for (let i = 0; i < d.lines.length; i++) { document.querySelectorAll('.line').forEach(x => x.classList.remove('now')); const ln = $('#ln' + i); if (!ln) return; ln.classList.add('now'); await new Promise(res => { const a = new Audio(`audio/${U.id}/${d.lines[i].id}.mp3`); cur = a; a.onended = a.onerror = res; a.play().catch(res); }); await new Promise(r => setTimeout(r, 350)); } document.querySelectorAll('.line').forEach(x => x.classList.remove('now')); };
+    $('#tog').onclick = () => { hide = !hide; render(); };
+    document.querySelectorAll('[data-line]').forEach(b => b.onclick = () => play(`audio/${U.id}/${d.lines[+b.dataset.line].id}.mp3`));
+    question();
+  }
+  function question() {
+    if (qi >= qs.length) { $('#qbox').innerHTML = `<div class="fb ok"><b>${G.score} / ${qs.length}</b> right first time. <button class="mc-btn" data-back style="margin-left:8px">All games</button></div>`; return; }
+    const q = qs[qi]; G.n = qi + 1; G.first = true;
+    $('#qbox').innerHTML = `<div class="prompt">${qi + 1}. ${esc(q.q)}</div>${optsHtml(q.o.map(esc))}<div class="fb hidden" id="fb"></div>`;
+    $('#qbox').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.i === q.right; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) { b.disabled = true; }
+      if (ok && G.first) G.score++; G.first = G.first && ok; beep(ok);
+      if (ok) { qi++; setTimeout(question, 700); } else { const fb = $('#fb'); fb.className = 'fb bad'; fb.textContent = 'Not quite. Listen to the conversation again.'; }
+    });
+  }
+  render();
+}
+
+// ── clicks ──
+app.addEventListener('click', e => {
+  const t = e.target.closest('[data-unit],[data-set],[data-voice],[data-acc],[data-game],[data-dlg],[data-back],[data-again]'); if (!t) return;
+  if (t.dataset.unit) unitPage(t.dataset.unit);
+  else if (t.dataset.set) { const on = new Set(chosenSets().map(s => s.id)); on.has(t.dataset.set) ? on.delete(t.dataset.set) : on.add(t.dataset.set); S.sets[U.id] = [...on]; save(); unitPage(U.id); }
+  else if (t.dataset.voice) { S.voice = t.dataset.voice; save(); unitPage(U.id); }
+  else if (t.dataset.acc) { S.accents = t.dataset.acc; save(); unitPage(U.id); }
+  else if (t.dataset.game) start(t.dataset.game);
+  else if (t.dataset.dlg) dialogue(t.dataset.dlg);
+  else if (t.hasAttribute('data-again')) G.game === 'dlg' ? unitPage(U.id) : start(G.game);
+  else if (t.hasAttribute('data-back')) { clearInterval(tickT); try { if (cur) cur.pause(); } catch (x) {} unitPage(U.id); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (/^[1-5]$/.test(e.key)) { const b = $('#round') && $('#round').querySelector(`.opt[data-i="${+e.key - 1}"]:not(:disabled)`); if (b) b.click(); }
+  if (e.key === ' ' && $('#play')) { e.preventDefault(); $('#play').click(); }
+});
+$('#toUnits').onclick = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} units(); };
+window.ECOUTE_TEST = { get G() { return G; }, get U() { return U; } };
+const h = location.hash.slice(1);
+h ? unitPage(h) : units();
+}
+</script>
+</body>
+</html>
